@@ -308,7 +308,7 @@ def generate_node(
 # forms ("has not approved your ...") are deliberately not matched. Lexical, so it is a safety net, not proof.
 _APPROVAL_CLAIM = re.compile(
     r"supports? approval|(?<!not )(?<!n't )approved your|you (?:can|could|should be able to) get a loan"
-    r"|you(?:'re| are) (?:eligible|approved)|loan (?:is|has been) (?:approved|granted)|eligible for",
+    r"|you(?:'re| are) (?:eligible|approved)|loan (?:is|has been) (?:approved|granted)|(?<!not )(?<!n't )(?<!no longer )eligible for",
     re.IGNORECASE,
 )
 

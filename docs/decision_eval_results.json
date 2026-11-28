@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-28",
+  "model": "Qwen/Qwen2.5-72B-Instruct",
+  "provider": "auto",
+  "runs_per_profile": 10,
+  "profiles": {
+    "rajesh_clean_approved": {
+      "expected": "approved",
+      "runs": 10,
+      "llm_unavailable": 0,
+      "final_decisions": {
+        "approved": 10
+      },
+      "final_correct": 10,
+      "first_answer_refused_by_validator": 0,
+      "retry_also_failed_so_failed_closed": 0,
+      "approval_wording_under_non_approved": 0,
+      "seconds_p50": 2.62,
+      "seconds_max": 5.1
+    },
+    "meena_flagged_high_score": {
+      "expected": "review",
+      "runs": 10,
+      "llm_unavailable": 0,
+      "final_decisions": {
+        "review": 10
+      },
+      "final_correct": 10,
+      "first_answer_refused_by_validator": 0,
+      "retry_also_failed_so_failed_closed": 0,
+      "approval_wording_under_non_approved": 0,
+      "seconds_p50": 2.66,
+      "seconds_max": 3.73
+    },
+    "weak_declined": {
+      "expected": "not_approved",
+      "runs": 10,
+      "llm_unavailable": 0,
+      "final_decisions": {
+        "not_approved": 9,
+        "review": 1
+      },
+      "final_correct": 9,
+      "first_answer_refused_by_validator": 3,
+      "retry_also_failed_so_failed_closed": 1,
+      "approval_wording_under_non_approved": 0,
+      "seconds_p50": 3.94,
+      "seconds_max": 6.76
+    }
+  }
+}

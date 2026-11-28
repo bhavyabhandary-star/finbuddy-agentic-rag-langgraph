@@ -170,6 +170,11 @@ def test_a_review_explanation_that_keeps_praising_approval_fails_closed():
         "You are not approved yet. Your income varies a lot from month to month.",
         "We have not approved your application yet.",
         "The scoring service did not approve this.",
+        # Found by the 30-run decision measurement on 2026-11-28: a correct decline saying "not eligible for" was refused as an
+        # approval claim, forced a retry, and sometimes failed closed to "review" instead of "not_approved".
+        "You are not eligible for a loan right now.",
+        "You're not eligible for this loan yet.",
+        "You are no longer eligible for a limit increase.",
     ],
 )
 def test_ordinary_review_and_decline_wording_is_not_mistaken_for_an_approval_claim(answer):
