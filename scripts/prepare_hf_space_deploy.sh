@@ -70,6 +70,21 @@ for f in chroma_data mlops/risk_trend_monitor/artifacts/risk_trend_logreg.joblib
   fi
 done
 
+# Which router is this snapshot shipping, and is it the archived, signed-off one? registry_store/ is gitignored, so the
+# bundled router comes from this machine; release_archive/MANIFEST.json is the git-tracked record it must match.
+ROUTER_FILE="$(ls "${DEPLOY_DIR}"/mlops/intent_router/registry_store/production/*/intent_router.joblib 2>/dev/null | tail -n 1 || true)"
+if [ -n "${ROUTER_FILE}" ]; then
+  ROUTER_SHA="$(sha256sum "${ROUTER_FILE}" | cut -d' ' -f1)"
+  echo "Router bundled: $(basename "$(dirname "${ROUTER_FILE}")")  sha256 ${ROUTER_SHA}"
+  if grep -q "${ROUTER_SHA}" "${DEPLOY_DIR}/mlops/intent_router/release_archive/MANIFEST.json" 2>/dev/null; then
+    echo "  OK: matches the archived, signed-off router (mlops/intent_router/release_archive/)"
+  else
+    echo "  WARNING: this router is NOT in release_archive/MANIFEST.json -- archive it (see release_archive/README.md) before relying on this deploy"
+  fi
+else
+  echo "  MISSING: no production router in the snapshot -- the Space would fall back to the keyword router"
+fi
+
 cd "${DEPLOY_DIR}"
 
 # CRITICAL: the dev repo's own .gitignore was copied along with everything

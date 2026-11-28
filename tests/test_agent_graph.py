@@ -86,3 +86,47 @@ def test_credit_assessment_success_gets_disclaimer():
 
     mock_generate.assert_called_once()
     assert result["disclaimer"] is not None
+
+
+def test_credit_question_without_profile_signals_says_what_is_missing_and_skips_the_scoring_call():
+    """A credit question with no profile numbers (typed into the chat box) used to reach the scoring API with an empty
+    body, fail, and tell the person the scoring system was unreachable: the wrong reason. It must say what is missing,
+    must not call the scoring API, and must not call the LLM."""
+    graph = build_graph()
+    with patch("agent.nodes.route.classify_intent", return_value=("credit_assessment", 0.9)):
+        with patch("agent.nodes.credit_assessment.assess_credit_profile") as mock_score:
+            with patch("agent.graph.generate_node") as mock_generate:
+                result = graph.invoke({"query": "Can I get a loan?", "session_id": "test-session"})
+
+    mock_score.assert_not_called()
+    mock_generate.assert_not_called()
+    assert result["escalate_to_human"] is True
+    assert result["failure_reason"] == "missing_profile_signals"
+    assert "scoring system" not in result["answer"].lower()
+    assert "numbers" in result["answer"].lower()
+
+
+def test_missing_profile_message_has_a_hindi_version_and_english_fallback_for_kannada():
+    graph = build_graph()
+    for lang, expect_devanagari in (("hi", True), ("kn", False)):
+        with patch("agent.nodes.route.classify_intent", return_value=("credit_assessment", 0.9)):
+            result = graph.invoke({"query": "x", "session_id": "t", "response_language": lang})
+        has_devanagari = any("ऀ" <= ch <= "ॿ" for ch in result["answer"])
+        assert has_devanagari is expect_devanagari
+        assert result["failure_reason"] == "missing_profile_signals"
+
+
+def test_scoring_outage_with_signals_still_says_scoring_system_unreachable():
+    """The fix must not change the genuine outage message."""
+    graph = build_graph()
+    signals = {"avg_monthly_income": 20000}
+    with patch("agent.nodes.route.classify_intent", return_value=("credit_assessment", 0.9)):
+        with patch("agent.nodes.credit_assessment.assess_credit_profile") as mock_score:
+            mock_score.return_value = CreditAssessmentResult(
+                credit_score=0, calibrated_probability_of_repayment=0.0, approved=False, fairness_mitigation_applied=False,
+                income_band="unknown", is_anomalous=False, anomaly_note=None, top_3_factors=[], latency_ms=0.0,
+                tool_error="ConnectError: down",
+            )
+            result = graph.invoke({"query": "Can I get a loan?", "session_id": "t", "credit_signals": signals})
+    assert "scoring system" in result["answer"].lower()
+    assert result.get("failure_reason") is None

@@ -12,7 +12,7 @@ from __future__ import annotations
 from langgraph.graph import END, StateGraph
 
 from agent.nodes.aa import aa_consent_node, aa_fetch_node, aa_pending_node, error_message as aa_error_message
-from agent.nodes.credit_assessment import credit_assessment_node
+from agent.nodes.credit_assessment import NO_PROFILE_SIGNALS, credit_assessment_node
 from agent.nodes.generate import LLMProvider, generate_node
 from agent.nodes.retrieve import retrieve_node
 from agent.nodes.route import route_node
@@ -41,6 +41,21 @@ _TOOL_ERROR_ESCALATION_MESSAGE = {
 }
 
 
+# A credit question that arrives with no profile numbers (for example typed into the chat box, where the console sends none).
+# Fixed text, never LLM-generated. The hi wording has not been reviewed by a native speaker; kn falls back to English,
+# as elsewhere in this project.
+_NEEDS_PROFILE_MESSAGE = {
+    "en": (
+        "To check your credit profile I need your numbers: monthly income, how regular it is, how many payments you make, "
+        "and a few more. Please pick a profile or fill in the form, then ask again. A human coach can also help directly."
+    ),
+    "hi": (
+        "आपकी क्रेडिट प्रोफ़ाइल जाँचने के लिए मुझे आपके आंकड़े चाहिए: मासिक आय, वह कितनी नियमित है, कितने भुगतान आप करते हैं, "
+        "और कुछ और। कृपया कोई प्रोफ़ाइल चुनें या फ़ॉर्म भरें, फिर दोबारा पूछें। कोई इंसान कोच भी सीधे मदद कर सकता है।"
+    ),
+}
+
+
 def _escalate_node(state: AgentState, tracer: RunTracer | None = None) -> AgentState:
     """No LLM call at all on this path — cheaper and faster, exactly as
     kickoff_prompt.md's production-FinBuddy example demonstrates (2s vs 9s), and
@@ -48,9 +63,14 @@ def _escalate_node(state: AgentState, tracer: RunTracer | None = None) -> AgentS
     """
     language = state.get("response_language") or "en"
     credit_assessment = state.get("credit_assessment")
+    failure_reason = state.get("failure_reason")  # only the missing-profile case sets one here; other causes keep today's value
     if state.get("aa_error"):
         message = aa_error_message(language)
         reason = f"account aggregator path failed: {state['aa_error']}"
+    elif credit_assessment is not None and credit_assessment.tool_error == NO_PROFILE_SIGNALS:
+        message = _NEEDS_PROFILE_MESSAGE.get(language, _NEEDS_PROFILE_MESSAGE["en"])
+        reason = "credit question without profile signals"
+        failure_reason = "missing_profile_signals"
     elif credit_assessment is not None and credit_assessment.tool_error:
         message = _TOOL_ERROR_ESCALATION_MESSAGE.get(language, _TOOL_ERROR_ESCALATION_MESSAGE["en"])
         reason = f"credit-assessment tool failed: {credit_assessment.tool_error}"
@@ -67,6 +87,7 @@ def _escalate_node(state: AgentState, tracer: RunTracer | None = None) -> AgentS
         "sources": [],
         "confidence": 0.0,
         "escalate_to_human": True,
+        "failure_reason": failure_reason,
     }
 
 

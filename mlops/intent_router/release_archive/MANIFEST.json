@@ -1,0 +1,19 @@
+{
+  "version": "20261027T083951",
+  "role": "Intent Router, production (signed off)",
+  "why_this_exists": "mlops/intent_router/registry_store/ is gitignored, so the deployed router otherwise lives only on the developer's machine. This archive makes the signed-off model reproducible from git.",
+  "files": {
+    "intent_router.joblib": {
+      "sha256": "3275f03b70a749959532a13402c381f89bc17f3c176133c0ebc4931a817efe28",
+      "bytes": 75892
+    },
+    "metrics.json": {
+      "sha256": "977da5ec1b575cb65f58139138ae7411e15b0f1e591fa2e89e4b7d6b47f9767d",
+      "bytes": 1095
+    },
+    "signoff.json": {
+      "sha256": "54e9d99f7f939091a206419c6d6f329b7a66943ca581df188a834c71b2e1bbae",
+      "bytes": 152
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "selected_run": "ridge_l2_split_50_50",
+  "final_model_fit_on": "all 241 labelled examples",
+  "selection_split_metrics": {
+    "accuracy": 0.7933884297520661,
+    "precision_macro": 0.8012365591397849,
+    "recall_macro": 0.7908730158730158,
+    "f1_macro": 0.790734989648033
+  },
+  "accuracy": 0.7933884297520661,
+  "precision_macro": 0.8012365591397849,
+  "recall_macro": 0.7908730158730158,
+  "f1_macro": 0.790734989648033,
+  "governance_gate": {
+    "vs_current_production": {
+      "dev": 0.803,
+      "blind": 0.7333,
+      "recall": {
+        "policy": 0.875,
+        "credit_assessment": 0.812,
+        "off_topic": 0.656
+      }
+    },
+    "candidate": {
+      "dev": 0.9697,
+      "blind": 0.8,
+      "recall": {
+        "policy": 0.938,
+        "credit_assessment": 0.906,
+        "off_topic": 0.906
+      }
+    },
+    "sets": "eval/heldout_scenarios.py (dev, n=66) + eval/blind_scenarios.py (blind, n=30)",
+    "note": "dev score is optimistic for the candidate (hardening examples written from its misses); blind is the fair comparison"
+  }
+}
