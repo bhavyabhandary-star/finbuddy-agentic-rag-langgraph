@@ -90,12 +90,12 @@ class HuggingFaceProvider(LLMProvider):
     Claude, not a locally-run process) — an alternative to OllamaProvider for
     when a paid HF subscription is available instead of local Ollama install.
 
-    provider="auto" failed on this account with "not supported by any
-    provider you have enabled" (verified by running it) — the account has no
-    default/enabled provider for auto-routing, so an explicit provider is
-    required. "featherless-ai" was verified working for DEFAULT_HF_MODEL;
-    override via HF_PROVIDER if you enable a different one in your HF
-    settings (huggingface.co/settings/inference-providers).
+    provider="auto" failed on this account in 2026-09 ("not supported by any
+    provider you have enabled") and "featherless-ai" was used instead; on 2026-11-27
+    featherless-ai stopped serving Qwen2.5-7B-Instruct and "auto" worked, so the
+    defaults are now Qwen2.5-72B-Instruct via "auto" (see config/settings.py).
+    Override via HF_MODEL / HF_PROVIDER; provider availability changes without
+    notice, so a model that worked once is not a guarantee.
     """
 
     def __init__(self, model: str | None = None, provider: str | None = None):

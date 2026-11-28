@@ -27,8 +27,12 @@ from pathlib import Path
 # ---- LLM / generation -------------------------------------------------------
 DEFAULT_LLM_PROVIDER = "claude"  # claude | huggingface | ollama (env: LLM_PROVIDER)
 DEFAULT_CLAUDE_MODEL = "claude-sonnet-5"
-DEFAULT_HF_MODEL = "Qwen/Qwen2.5-7B-Instruct"  # ungated, broadly available across HF Inference Providers
-DEFAULT_HF_PROVIDER = "featherless-ai"  # verified working; provider="auto" failed on this account
+# 2026-11-27: Qwen/Qwen2.5-7B-Instruct stopped being served by featherless-ai ("Model ... is not supported by provider
+# featherless-ai"), which took every LLM answer down. Qwen2.5-72B-Instruct (same family, ungated) answers through
+# provider "auto" (which now works on this account) and passed the golden-profile decision regression for the two demo
+# profiles in every run. The older 30/30 and 9/10 figures in the README belong to the 7B model.
+DEFAULT_HF_MODEL = "Qwen/Qwen2.5-72B-Instruct"
+DEFAULT_HF_PROVIDER = "auto"
 DEFAULT_OLLAMA_MODEL = "llama3.1"
 # RAGAS judge: deliberately a DIFFERENT model family from the generator (Qwen). The first RAGAS
 # runs used Qwen to grade Qwen's own answers, which flatters faithfulness; see eval/ragas_eval.py.

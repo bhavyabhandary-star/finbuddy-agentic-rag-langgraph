@@ -62,8 +62,8 @@ def test_values_are_unchanged_by_the_move():
     assert settings.MAX_OUTPUT_VALIDATION_RETRIES == 1
     assert settings.GATE_MIN_ROUTING_ACCURACY == 0.75
     assert settings.DEFAULT_CLAUDE_MODEL == "claude-sonnet-5"
-    assert settings.DEFAULT_HF_MODEL == "Qwen/Qwen2.5-7B-Instruct"
-    assert settings.DEFAULT_HF_PROVIDER == "featherless-ai"
+    assert settings.DEFAULT_HF_MODEL == "Qwen/Qwen2.5-72B-Instruct"
+    assert settings.DEFAULT_HF_PROVIDER == "auto"
     assert settings.DEFAULT_OLLAMA_MODEL == "llama3.1"
     assert settings.LANGUAGE_NAMES == {"en": "English", "hi": "Hindi", "kn": "Kannada"}
     assert settings.SCORING_API_TIMEOUT_SECONDS == 60.0
