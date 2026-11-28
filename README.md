@@ -23,7 +23,7 @@ scoring API + Risk-Trend model for inference — built with LangChain + LangGrap
 
 | | |
 |---|---|
-| **Live** | HF Space snapshot `597b7b4` (2026-11-19; same code as `85e9a15` of 2026-11-16, which added the model-made, validated credit decision with the plain-language "under review" state, on top of the unit-aware answer check and the retrieved passages in `/agent/run`), running the promoted Intent Router `20261027T083951`. No Setu credentials there: an `aa_handle` request fails safe to a human hand-off |
+| **Live** | HF Space snapshot `c953000` (2026-11-28; adds a clear message when a credit question has no profile numbers, on top of the model-made, validated credit decision first shipped in `85e9a15` of 2026-11-16). LLM: `Qwen/Qwen2.5-72B-Instruct` via provider `auto`, set as Space variables `HF_MODEL` / `HF_PROVIDER` on 2026-11-27 after `Qwen2.5-7B-Instruct` stopped being served by `featherless-ai`. The credit decision, including with the plain-language "under review" state, on top of the unit-aware answer check and the retrieved passages in `/agent/run`), running the promoted Intent Router `20261027T083951`. No Setu credentials there: an `aa_handle` request fails safe to a human hand-off |
 | **Router accuracy on unseen queries** | **~80%** (blind set, n=30, roughly ±14 points); 97% on the dev set it was hardened against (optimistic). The old "100% on the eval harness" was a train-on-test leak and is retired. |
 | **When the router is wrong** | It fails safe: off-topic and insufficient retrieval both end in a human hand-off; a credit misroute with no signals escalates with no score |
 | **Failure behaviour** | LLM outage, timeout, invalid JSON, or an answer stating a figure not in the sources → fixed human-escalating answer with a `failure_reason`; never a 500 |
@@ -282,7 +282,7 @@ fails too, the answer fails closed to `review` with a fixed message and the flag
 same applies when the model is unavailable. The model only sees the eight scoring signals, never identifiers or protected attributes.
 Every run's trace records the prompt version, the model's decision and the validator's result.
 
-Measured on the real model (Qwen2.5-7B via Hugging Face, 10 runs per golden profile, final prompt): final decisions were correct 30/30
+Measured on the real model **at the time, Qwen2.5-7B via Hugging Face (since replaced; see the Live row)**, 10 runs per golden profile, final prompt. After the switch to Qwen2.5-72B-Instruct only the three-profile regression was re-run (Rajesh approved and Meena under review in every run; the weak profile failed safe to review in 3 of 27 cases), not these 30 runs: final decisions were correct 30/30
 (Rajesh approved 10, Meena under review 10, a weak profile not_approved 10) and no explanation read as an approval under a review or
 declined decision. Raw model behaviour is much weaker on the flagged profile: its first answer was "approved" in 9 of 10 runs, and
 the validator caught and corrected every one with a retry, so a stronger provider (Claude is the project default) would cut the retries.

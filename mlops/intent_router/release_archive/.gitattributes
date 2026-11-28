@@ -1,0 +1,2 @@
+# Keep the archived bytes exactly as signed off: no line-ending conversion, so the SHA-256 manifest holds on every OS.
+* -text
