@@ -11,6 +11,10 @@ mlruns/
 mlflow.db
 data/raw_pdfs/
 docs/
+# the model card (GET /metrics/model-card) reads these three committed result files at runtime; without them the Space reports them as not measured
+!docs/judge_eval_results.json
+!docs/decision_eval_results.json
+!docs/retrieval_eval_results.json
 *.md
 .env
 .env.example

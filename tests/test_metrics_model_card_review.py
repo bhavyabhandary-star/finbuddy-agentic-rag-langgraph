@@ -327,3 +327,10 @@ def test_model_card_reports_the_retrieval_evaluation_from_the_committed_results(
     assert card["reranker"]["retrieval_precision_at_k"]["evidence"] == "not_measured"  # still true: no per-chunk relevance labels exist
     assert src["sufficiency_threshold"] == settings.SUFFICIENCY_THRESHOLD  # the results describe the gate that is deployed
     assert all(r["gold_rank_in_top5"] is None or 1 <= r["gold_rank_in_top5"] <= 5 for r in src["answerable_rows"])
+
+
+def test_dockerignore_ships_the_result_files_the_model_card_reads():
+    # docs/ is excluded from the image, which silently turned three measured sections into "not measured" on the deployed Space
+    lines = [ln.strip() for ln in (model_card.ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()]
+    for f in (model_card.JUDGE, model_card.DECISIONS, model_card.RETRIEVAL):
+        assert f"!docs/{f.name}" in lines and lines.index(f"!docs/{f.name}") > lines.index("docs/")
