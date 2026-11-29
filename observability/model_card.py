@@ -31,6 +31,7 @@ ARCHIVE = ROOT / "mlops" / "intent_router" / "release_archive"
 SNAPSHOT = ROOT / "mlops" / "model_card" / "scoring_models_snapshot.json"
 JUDGE = ROOT / "docs" / "judge_eval_results.json"
 DECISIONS = ROOT / "docs" / "decision_eval_results.json"
+RETRIEVAL = ROOT / "docs" / "retrieval_eval_results.json"
 
 EVIDENCE = {
     "measured": "computed on the stated dataset by the stated method; reproducible with the command given",
@@ -150,6 +151,7 @@ def _router() -> dict:
 def _retrieval_and_generator() -> dict:
     judge = _read_json(JUDGE)
     decisions = _read_json(DECISIONS)
+    retrieval = _read_json(RETRIEVAL)
     rag = None
     if judge:
         n_answered = judge.get("n_answered")
@@ -185,7 +187,12 @@ def _retrieval_and_generator() -> dict:
                        "chunks": 1021, "chunks_evidence": "measured (collection count, 2026-11-26)", "corpus": "5 RBI / DPDP PDFs, paragraph chunks"},
         "reranker": {"name": settings.CROSS_ENCODER_MODEL, "role": "re-scores (query, passage) pairs; its score is the evidence-sufficiency signal", "trained_here": False,
                      "sufficiency_threshold": settings.SUFFICIENCY_THRESHOLD, "calibration_evidence": "measured on real pairs: a true match scored 0.996, irrelevant passages about 0.00003 (tools/rag_tools.py docstring)",
-                     "retrieval_precision_at_k": {"evidence": "not_measured"}},
+                     # precision@k needs a relevance label for every returned chunk, which does not exist; recall@k below needs only one
+                     # answer-bearing chunk per question, which does
+                     "retrieval_precision_at_k": {"evidence": "not_measured"},
+                     "retrieval_evaluation": ({"evidence": "measured", "command": retrieval.get("command"), "run_at": retrieval.get("run_at"), "method": retrieval.get("method"),
+                                               "limits": retrieval.get("limits"), "all": retrieval.get("all"), "set_B_held_out": retrieval.get("set_B")}
+                                              if retrieval else {"evidence": "not_measured"})},
         "generator": {"configured_default_provider": settings.llm_provider_name(), "hf_model": settings.hf_model(), "hf_provider": settings.hf_provider(),
                       "claude_model": settings.DEFAULT_CLAUDE_MODEL, "temperature": "not set in code (provider default)", "max_tokens": settings.MAX_OUTPUT_TOKENS,
                       "trained_here": False, "fine_tuned": False,

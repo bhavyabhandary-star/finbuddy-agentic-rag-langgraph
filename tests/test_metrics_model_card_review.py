@@ -314,3 +314,16 @@ def test_grounding_overlap_threshold_is_0_4_and_figures_are_still_checked_first(
     assert not check_grounding("lenders guarantee portfolio banana mango cherry grape lemon", context).grounded
     # lowering the overlap never relaxes the figure check: an invented number fails however well the words overlap
     assert not check_grounding("lenders guarantee portfolio capped coverage 77 percent", context).grounded
+
+
+def test_model_card_reports_the_retrieval_evaluation_from_the_committed_results(client):
+    card = client.get("/metrics/model-card").json()
+    src = json.loads(model_card.RETRIEVAL.read_text(encoding="utf-8"))
+    ev = card["reranker"]["retrieval_evaluation"]
+    assert ev["evidence"] == "measured" and ev["all"] == src["all"] and ev["set_B_held_out"] == src["set_B"]
+    a = ev["all"]
+    assert a["recall_at_1"]["k"] <= a["recall_at_3"]["k"] <= a["recall_at_5"]["k"] <= a["answerable"]  # recall can only grow with k
+    assert a["gate_current"]["answerable_passed"]["n"] == a["answerable"] and a["gate_current"]["unanswerable_wrongly_passed"]["n"] == a["unanswerable"]
+    assert card["reranker"]["retrieval_precision_at_k"]["evidence"] == "not_measured"  # still true: no per-chunk relevance labels exist
+    assert src["sufficiency_threshold"] == settings.SUFFICIENCY_THRESHOLD  # the results describe the gate that is deployed
+    assert all(r["gold_rank_in_top5"] is None or 1 <= r["gold_rank_in_top5"] <= 5 for r in src["answerable_rows"])

@@ -1,0 +1,535 @@
+{
+  "evidence": "measured",
+  "run_at": "2026-11-29",
+  "command": "python -m eval.retrieval_eval",
+  "sufficiency_threshold": 0.5,
+  "method": "production path (tools.rag_tools.retrieve_pdf_chunks, top_k=5); a chunk is answer-bearing if it is from the stated PDF and matches the question's regex",
+  "limits": "22 answerable + 22 unanswerable questions written by one author; 'answer-bearing' is a regex proxy; rates carry wide intervals; set A was examined while the gate was investigated, set B was held out from that and is the fairer one",
+  "all": {
+    "answerable": 22,
+    "unanswerable": 22,
+    "recall_at_1": {
+      "k": 9,
+      "n": 22,
+      "rate": 0.4091,
+      "ci95": [
+        0.2326,
+        0.6127
+      ]
+    },
+    "recall_at_3": {
+      "k": 16,
+      "n": 22,
+      "rate": 0.7273,
+      "ci95": [
+        0.5185,
+        0.8685
+      ]
+    },
+    "recall_at_5": {
+      "k": 18,
+      "n": 22,
+      "rate": 0.8182,
+      "ci95": [
+        0.6148,
+        0.9269
+      ]
+    },
+    "gate_current": {
+      "answerable_passed": {
+        "k": 17,
+        "n": 22,
+        "rate": 0.7727,
+        "ci95": [
+          0.5656,
+          0.8988
+        ]
+      },
+      "unanswerable_wrongly_passed": {
+        "k": 1,
+        "n": 22,
+        "rate": 0.0455,
+        "ci95": [
+          0.0081,
+          0.218
+        ]
+      },
+      "answerable_passes_without_the_answer_in_top5": 3
+    },
+    "threshold_sweep": [
+      {
+        "threshold": 0.5,
+        "answerable_passed": 17,
+        "unanswerable_wrongly_passed": 1
+      },
+      {
+        "threshold": 0.3,
+        "answerable_passed": 18,
+        "unanswerable_wrongly_passed": 1
+      },
+      {
+        "threshold": 0.1,
+        "answerable_passed": 18,
+        "unanswerable_wrongly_passed": 1
+      },
+      {
+        "threshold": 0.05,
+        "answerable_passed": 19,
+        "unanswerable_wrongly_passed": 1
+      },
+      {
+        "threshold": 0.02,
+        "answerable_passed": 20,
+        "unanswerable_wrongly_passed": 3
+      }
+    ]
+  },
+  "set_A": {
+    "answerable": 12,
+    "unanswerable": 12,
+    "recall_at_1": {
+      "k": 5,
+      "n": 12,
+      "rate": 0.4167,
+      "ci95": [
+        0.1933,
+        0.6805
+      ]
+    },
+    "recall_at_3": {
+      "k": 10,
+      "n": 12,
+      "rate": 0.8333,
+      "ci95": [
+        0.552,
+        0.953
+      ]
+    },
+    "recall_at_5": {
+      "k": 11,
+      "n": 12,
+      "rate": 0.9167,
+      "ci95": [
+        0.6461,
+        0.9851
+      ]
+    },
+    "gate_current": {
+      "answerable_passed": {
+        "k": 8,
+        "n": 12,
+        "rate": 0.6667,
+        "ci95": [
+          0.3906,
+          0.8619
+        ]
+      },
+      "unanswerable_wrongly_passed": {
+        "k": 1,
+        "n": 12,
+        "rate": 0.0833,
+        "ci95": [
+          0.0149,
+          0.3539
+        ]
+      },
+      "answerable_passes_without_the_answer_in_top5": 1
+    },
+    "threshold_sweep": [
+      {
+        "threshold": 0.5,
+        "answerable_passed": 8,
+        "unanswerable_wrongly_passed": 1
+      },
+      {
+        "threshold": 0.3,
+        "answerable_passed": 9,
+        "unanswerable_wrongly_passed": 1
+      },
+      {
+        "threshold": 0.1,
+        "answerable_passed": 9,
+        "unanswerable_wrongly_passed": 1
+      },
+      {
+        "threshold": 0.05,
+        "answerable_passed": 10,
+        "unanswerable_wrongly_passed": 1
+      },
+      {
+        "threshold": 0.02,
+        "answerable_passed": 10,
+        "unanswerable_wrongly_passed": 1
+      }
+    ]
+  },
+  "set_B": {
+    "answerable": 10,
+    "unanswerable": 10,
+    "recall_at_1": {
+      "k": 4,
+      "n": 10,
+      "rate": 0.4,
+      "ci95": [
+        0.1682,
+        0.6873
+      ]
+    },
+    "recall_at_3": {
+      "k": 6,
+      "n": 10,
+      "rate": 0.6,
+      "ci95": [
+        0.3127,
+        0.8318
+      ]
+    },
+    "recall_at_5": {
+      "k": 7,
+      "n": 10,
+      "rate": 0.7,
+      "ci95": [
+        0.3968,
+        0.8922
+      ]
+    },
+    "gate_current": {
+      "answerable_passed": {
+        "k": 9,
+        "n": 10,
+        "rate": 0.9,
+        "ci95": [
+          0.5958,
+          0.9821
+        ]
+      },
+      "unanswerable_wrongly_passed": {
+        "k": 0,
+        "n": 10,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.2775
+        ]
+      },
+      "answerable_passes_without_the_answer_in_top5": 2
+    },
+    "threshold_sweep": [
+      {
+        "threshold": 0.5,
+        "answerable_passed": 9,
+        "unanswerable_wrongly_passed": 0
+      },
+      {
+        "threshold": 0.3,
+        "answerable_passed": 9,
+        "unanswerable_wrongly_passed": 0
+      },
+      {
+        "threshold": 0.1,
+        "answerable_passed": 9,
+        "unanswerable_wrongly_passed": 0
+      },
+      {
+        "threshold": 0.05,
+        "answerable_passed": 9,
+        "unanswerable_wrongly_passed": 0
+      },
+      {
+        "threshold": 0.02,
+        "answerable_passed": 10,
+        "unanswerable_wrongly_passed": 2
+      }
+    ]
+  },
+  "answerable_rows": [
+    {
+      "set": "A",
+      "question": "Can a lending app read my phone contacts or gallery?",
+      "top_score": 0.0007,
+      "gold_rank_in_top5": 3,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "How many days do I get to exit a digital loan without paying a penalty?",
+      "top_score": 0.9955,
+      "gold_rank_in_top5": 1,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "A",
+      "question": "What is the cap on Default Loss Guarantee cover for a loan?",
+      "top_score": 0.9182,
+      "gold_rank_in_top5": 3,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "A",
+      "question": "What counts as valid consent for using my personal data?",
+      "top_score": 0.9877,
+      "gold_rank_in_top5": 1,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "A",
+      "question": "Is a Key Fact Statement compulsory before I accept a loan?",
+      "top_score": 0.516,
+      "gold_rank_in_top5": 1,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "A",
+      "question": "RBI ke rules me data India me hi kyun store karna padta hai",
+      "top_score": 0.0004,
+      "gold_rank_in_top5": 2,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "Does the Data Protection Board hear complaints from individuals?",
+      "top_score": 0.6555,
+      "gold_rank_in_top5": null,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "A",
+      "question": "What exactly is a lending service provider under RBI's rules?",
+      "top_score": 0.419,
+      "gold_rank_in_top5": 5,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "What must a lender disclose to me about the annual percentage rate?",
+      "top_score": 0.0658,
+      "gold_rank_in_top5": 1,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "What is a Consent Manager and what must it do?",
+      "top_score": 0.9994,
+      "gold_rank_in_top5": 2,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "A",
+      "question": "What are my rights as a Data Principal if I want my records deleted?",
+      "top_score": 0.9911,
+      "gold_rank_in_top5": 1,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "A",
+      "question": "When must a data breach be reported under the DPDP rules?",
+      "top_score": 0.7279,
+      "gold_rank_in_top5": 3,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "B",
+      "question": "What is a Significant Data Fiduciary and what extra duties does it have?",
+      "top_score": 0.9993,
+      "gold_rank_in_top5": 2,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "B",
+      "question": "What is a consent artefact under the Account Aggregator rules?",
+      "top_score": 0.9989,
+      "gold_rank_in_top5": 1,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "B",
+      "question": "What are the duties of a Data Principal?",
+      "top_score": 0.9998,
+      "gold_rank_in_top5": 3,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "B",
+      "question": "What is a Financial Information Provider?",
+      "top_score": 0.9982,
+      "gold_rank_in_top5": 1,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "B",
+      "question": "Can a company process a child's personal data under the DPDP Act?",
+      "top_score": 0.9215,
+      "gold_rank_in_top5": null,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "B",
+      "question": "Is my personal data allowed to be transferred outside India under DPDP?",
+      "top_score": 0.9995,
+      "gold_rank_in_top5": 5,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "B",
+      "question": "Does a digital lender need a grievance redressal officer?",
+      "top_score": 0.9996,
+      "gold_rank_in_top5": 1,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "B",
+      "question": "What is the maximum monetary penalty under the DPDP Act?",
+      "top_score": 0.0416,
+      "gold_rank_in_top5": null,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "B",
+      "question": "What is a Fair Practices Code for lenders?",
+      "top_score": 0.6562,
+      "gold_rank_in_top5": null,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "B",
+      "question": "What must a lender tell me when it assigns my loan collection to a recovery agent?",
+      "top_score": 0.9883,
+      "gold_rank_in_top5": 1,
+      "sufficient_at_current_threshold": true
+    }
+  ],
+  "unanswerable_rows": [
+    {
+      "set": "A",
+      "question": "What is the interest rate on a Mudra loan?",
+      "top_score": 0.0005,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "What is the GST rate on restaurant bills?",
+      "top_score": 0.0009,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "How do I file my income tax return?",
+      "top_score": 0.0006,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "What is the current repo rate?",
+      "top_score": 0.0001,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "Which mutual fund should I buy?",
+      "top_score": 0.0009,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "What is the minimum balance in a Jan Dhan account?",
+      "top_score": 0.0001,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "How much subsidy does PM Kisan give a farmer?",
+      "top_score": 0.0002,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "What is the penalty for drunk driving?",
+      "top_score": 0.0017,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "What interest rate do banks charge on personal loans?",
+      "top_score": 0.0093,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "Which lenders are approved to lend to gig workers?",
+      "top_score": 0.0001,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "A",
+      "question": "How do I register a company in India?",
+      "top_score": 0.9825,
+      "sufficient_at_current_threshold": true
+    },
+    {
+      "set": "A",
+      "question": "What is the capital gains tax on shares?",
+      "top_score": 0.0077,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "B",
+      "question": "What is the maximum interest rate a digital lender may charge?",
+      "top_score": 0.0488,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "B",
+      "question": "What is the minimum credit score needed to get a loan?",
+      "top_score": 0.0015,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "B",
+      "question": "How long does a lender take to disburse a loan after approval?",
+      "top_score": 0.0337,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "B",
+      "question": "Which bank has the lowest home loan rate?",
+      "top_score": 0.0003,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "B",
+      "question": "What documents do I need to apply for a gig worker loan?",
+      "top_score": 0.0004,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "B",
+      "question": "Can I get a loan without any bank account?",
+      "top_score": 0.0123,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "B",
+      "question": "What is the best way to build a credit history from scratch?",
+      "top_score": 0.0,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "B",
+      "question": "How is a CIBIL score calculated?",
+      "top_score": 0.0,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "B",
+      "question": "What is the daily UPI transaction limit?",
+      "top_score": 0.0001,
+      "sufficient_at_current_threshold": false
+    },
+    {
+      "set": "B",
+      "question": "Is cryptocurrency legal in India?",
+      "top_score": 0.0084,
+      "sufficient_at_current_threshold": false
+    }
+  ]
+}
