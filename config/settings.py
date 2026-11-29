@@ -68,7 +68,10 @@ MAX_OUTPUT_VALIDATION_RETRIES = 1
 # or the question fails it outright; otherwise at least this share of the answer's
 # content words must appear in the context. Calibrated against real answers -- see
 # docs/robustness_checklist.md for how, and for the false-escalation trade-off.
-GROUNDING_MIN_WORD_OVERLAP = 0.5
+# 0.5 -> 0.4 on 2026-11-29: with Qwen2.5-72B, 1 of 36 real answers (consent, consent with PII, DLG cap) was rejected at 0.483 and five more
+# passed at exactly 0.50, so 0.5 sat on the edge of this model's normal paraphrasing. The figure and unit checks are unchanged and do the
+# real hallucination catching; this overlap is only a coarse lexical backstop. Re-measure with the grounding probe after any change.
+GROUNDING_MIN_WORD_OVERLAP = 0.4
 
 # ---- API hardening (api/security.py) -----------------------------------------
 # Per-client sliding window. Generous on purpose: this stops a loop or a scraper from

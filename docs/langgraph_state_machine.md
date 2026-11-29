@@ -78,7 +78,7 @@ of raising:
 |---|---|---|
 | Provider outage / timeout / 429 (one retry first) | `llm_unavailable` | fixed "language model is not responding" message (en / hi / kn) |
 | Model keeps returning invalid JSON after the retry | `invalid_structured_output` | same fixed message |
-| English policy answer states a figure not in the retrieved text, or < 50% of its content words appear there (`guardrails/grounding.py`) | `ungrounded_answer` | fixed "could not verify" message, no sources |
+| English policy answer states a figure not in the retrieved text, or < 40% of its content words appear there (`guardrails/grounding.py`) | `ungrounded_answer` | fixed "could not verify" message, no sources |
 | Anything else raises inside the graph (API layer) | `internal_error` | the standard escalation message |
 
 Before the graph runs, the API layer redacts PAN / Aadhaar / mobile numbers; `route` and

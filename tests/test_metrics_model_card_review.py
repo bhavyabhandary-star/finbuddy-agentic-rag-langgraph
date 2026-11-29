@@ -301,3 +301,16 @@ def test_feedback_without_a_verdict_still_works_and_changes_no_queue_item(client
 
 def test_feedback_for_an_unknown_run_is_still_refused(client):
     assert client.post("/agent/feedback", json={"run_id": "nope", "rating": "up", "verdict": "approve"}).status_code == 404
+
+
+def test_grounding_overlap_threshold_is_0_4_and_figures_are_still_checked_first():
+    from config import settings as cfg
+    from guardrails.grounding import check_grounding
+
+    assert cfg.GROUNDING_MIN_WORD_OVERLAP == 0.4
+    context = ["lenders guarantee portfolio disbursed capped coverage percent"]
+    # 2 of 5 content words are in the context (0.40): at the threshold, accepted. 3 of 8 (0.375): below it, rejected.
+    assert check_grounding("lenders guarantee banana mango cherry", context).grounded
+    assert not check_grounding("lenders guarantee portfolio banana mango cherry grape lemon", context).grounded
+    # lowering the overlap never relaxes the figure check: an invented number fails however well the words overlap
+    assert not check_grounding("lenders guarantee portfolio capped coverage 77 percent", context).grounded
