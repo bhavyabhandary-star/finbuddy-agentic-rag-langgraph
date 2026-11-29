@@ -1,0 +1,336 @@
+{
+  "snapshot_of": "finbuddy-project (production repo), read-only copy",
+  "created_at": "2026-11-29T06:55:47+00:00",
+  "data_nature": "SYNTHETIC: every figure is measured on the production repo's synthetic data generator, not on real borrowers",
+  "provenance": {
+    "f001": {
+      "source": "scoring_service/models/artifacts/f001_metrics.json",
+      "sha256": "9efe3cb769956d17041ac43aa727364054ad73995b1cc4b5bc8b9be0b2f5f606",
+      "commit": "3206336f096a63aef27d751e0eba084912c53b12",
+      "committed_at": "2026-08-01T23:11:56+05:30"
+    },
+    "f006": {
+      "source": "scoring_service/models/artifacts/f006_metrics.json",
+      "sha256": "d3e1400297d99e2307f0ed90d9def5ca47f23e6af2de8fac9a29a10541623544",
+      "commit": "3206336f096a63aef27d751e0eba084912c53b12",
+      "committed_at": "2026-08-01T23:11:56+05:30"
+    },
+    "risk_trend": {
+      "source": "scoring_service/models/artifacts/risk_trend_metrics.json",
+      "sha256": "71b06205735f18d9fb843c4f7157bc8d2f1afd84153213b9c97b8d76fa3369b8",
+      "commit": "3206336f096a63aef27d751e0eba084912c53b12",
+      "committed_at": "2026-08-01T23:11:56+05:30"
+    },
+    "f012": {
+      "source": "scoring_service/models/artifacts/f012_fairness_audit.json",
+      "sha256": "eac13fad2d3331b7d4c355ee0af1b754ba3dac0c3b598388be97b1af3fbbe125",
+      "commit": "6c8e4a6aa28761f9513ff17f926c60294df18ba6",
+      "committed_at": "2026-08-02T00:25:19+05:30"
+    },
+    "classification": {
+      "source": "scoring_service/monitoring/reports/classification_metrics.json",
+      "sha256": "edc96d37e5950f29c27571f39027f09e4d20dc53206f46bf2dc0ba7ce0728174",
+      "commit": "d938370641cb9d384675dcae3dfa73fa4ef22638",
+      "committed_at": "2026-08-02T23:24:43+05:30"
+    }
+  },
+  "f001": {
+    "model": "F-001 credit score (XGBoost, isotonic-calibrated)",
+    "auc_target": 0.82,
+    "auc_calibrated_holdout": 0.8824,
+    "auc_raw_booster_holdout": 0.88,
+    "brier_score_holdout": 0.1395,
+    "gate_pass": true,
+    "n_train": 8000,
+    "n_test": 2000,
+    "features": [
+      "avg_monthly_income",
+      "income_regularity_score",
+      "tx_count_30d",
+      "merchant_diversity",
+      "balance_dip_frequency",
+      "b2b_ratio",
+      "avg_transaction_size",
+      "tenure_months"
+    ],
+    "caveat": "Trained and evaluated entirely on synthetic data (no real Setu AA data exists yet). This AUC is a statement about the synthetic generator, not real gig-worker repayment behavior."
+  },
+  "f006": {
+    "model": "F-006 anomaly detection (Isolation Forest, unsupervised)",
+    "contamination_param": 0.03,
+    "precision_vs_synthetic_ground_truth": 0.8448,
+    "recall_vs_synthetic_ground_truth": 0.8909,
+    "n_test": 2000,
+    "n_true_anomalies_in_test": 55,
+    "n_flagged_in_test": 58,
+    "caveat": "No governance-gate threshold is defined for F-006 in the spec (unlike F-001/Risk-Trend/F-012); these precision/recall numbers are reported for transparency against synthetic injected anomalies, not a pass/fail gate. Real deployment should expect lower precision against real, more diverse anomalous patterns."
+  },
+  "risk_trend": {
+    "model": "Risk-Trend classifier (Logistic Regression, Ridge/L2)",
+    "roc_auc_target": 0.96,
+    "roc_auc_holdout": 0.9813,
+    "gate_pass": true,
+    "n_train": 8000,
+    "n_test": 2000,
+    "features": [
+      "delta_avg_monthly_income",
+      "delta_income_regularity_score",
+      "delta_tx_count_30d",
+      "delta_merchant_diversity",
+      "delta_balance_dip_frequency",
+      "delta_b2b_ratio",
+      "delta_avg_transaction_size",
+      "delta_tenure_months"
+    ],
+    "caveat": "Synthetic delta-window data; trend windows are generator-controlled, not observed real behavior."
+  },
+  "f012": {
+    "approval_threshold": 0.3288,
+    "target_approval_rate": 0.65,
+    "true_base_repayment_rates_by_group": {
+      "gender": {
+        "female": 0.4995,
+        "male": 0.5006,
+        "other": 0.5092
+      },
+      "geography": {
+        "rural": 0.1887,
+        "semi_urban": 0.4464,
+        "urban": 0.6825
+      },
+      "income_band": {
+        "high": 0.8169,
+        "low": 0.3736,
+        "medium": 0.6181
+      }
+    },
+    "baseline": {
+      "approval_rate": 0.65,
+      "auc": 0.8824,
+      "audit": {
+        "gender": {
+          "demographic_parity_difference": 0.0822,
+          "demographic_parity_ratio_disparate_impact": 0.887,
+          "equalized_odds_difference": 0.1005,
+          "dpd_pass": false,
+          "eod_pass": false,
+          "dir_pass": true,
+          "group_approval_rates": {
+            "female": 0.6451,
+            "male": 0.65,
+            "other": 0.7273
+          },
+          "group_sample_sizes": {
+            "male": 1260,
+            "female": 696,
+            "other": 44
+          }
+        },
+        "geography": {
+          "demographic_parity_difference": 0.6053,
+          "demographic_parity_ratio_disparate_impact": 0.2857,
+          "equalized_odds_difference": 0.4576,
+          "dpd_pass": false,
+          "eod_pass": false,
+          "dir_pass": false,
+          "group_approval_rates": {
+            "rural": 0.2421,
+            "semi_urban": 0.641,
+            "urban": 0.8475
+          },
+          "group_sample_sizes": {
+            "urban": 885,
+            "semi_urban": 702,
+            "rural": 413
+          }
+        },
+        "income_band": {
+          "demographic_parity_difference": 0.4834,
+          "demographic_parity_ratio_disparate_impact": 0.5104,
+          "equalized_odds_difference": 0.6335,
+          "dpd_pass": false,
+          "eod_pass": false,
+          "dir_pass": false,
+          "group_approval_rates": {
+            "high": 0.9873,
+            "low": 0.5039,
+            "medium": 0.7871
+          },
+          "group_sample_sizes": {
+            "low": 1024,
+            "medium": 897,
+            "high": 79
+          }
+        }
+      }
+    },
+    "deployed_mitigation": {
+      "method": "ThresholdOptimizer(demographic_parity) on geography x income_band intersection",
+      "approval_rate": 0.508,
+      "accuracy": 0.7155,
+      "accuracy_cost_vs_baseline": 0.05,
+      "audit": {
+        "gender": {
+          "demographic_parity_difference": 0.1168,
+          "demographic_parity_ratio_disparate_impact": 0.8096,
+          "equalized_odds_difference": 0.1239,
+          "dpd_pass": false,
+          "eod_pass": false,
+          "dir_pass": true,
+          "group_approval_rates": {
+            "female": 0.5216,
+            "male": 0.4968,
+            "other": 0.6136
+          },
+          "group_sample_sizes": {
+            "male": 1260,
+            "female": 696,
+            "other": 44
+          }
+        },
+        "geography": {
+          "demographic_parity_difference": 0.0053,
+          "demographic_parity_ratio_disparate_impact": 0.9896,
+          "equalized_odds_difference": 0.2887,
+          "dpd_pass": true,
+          "eod_pass": false,
+          "dir_pass": true,
+          "group_approval_rates": {
+            "rural": 0.5061,
+            "semi_urban": 0.5114,
+            "urban": 0.5062
+          },
+          "group_sample_sizes": {
+            "urban": 885,
+            "semi_urban": 702,
+            "rural": 413
+          }
+        },
+        "income_band": {
+          "demographic_parity_difference": 0.0225,
+          "demographic_parity_ratio_disparate_impact": 0.9564,
+          "equalized_odds_difference": 0.2693,
+          "dpd_pass": true,
+          "eod_pass": false,
+          "dir_pass": true,
+          "group_approval_rates": {
+            "high": 0.4937,
+            "low": 0.502,
+            "medium": 0.5162
+          },
+          "group_sample_sizes": {
+            "low": 1024,
+            "medium": 897,
+            "high": 79
+          }
+        }
+      },
+      "geography_income_band_pass_dpd_and_dir": true,
+      "eod_gap_explanation": "geography/income_band equalized-odds-difference stays above 0.05 after demographic-parity mitigation because true base repayment rates differ substantially across those groups (see true_base_repayment_rates_by_group above) -- satisfying both demographic parity and equalized odds simultaneously is provably impossible when base rates differ this much (Kleinberg et al. 2016 / Chouldechova 2017), not an unfixed bug."
+    },
+    "gender_isolated_demo": {
+      "method": "ThresholdOptimizer(demographic_parity) on gender ALONE (not the deployed model)",
+      "purpose": "proves gender's baseline gap is fixable in isolation (true base rates ~equal), unlike geography/income_band -- included for the audit's completeness, not deployed",
+      "audit": {
+        "demographic_parity_difference": 0.0153,
+        "demographic_parity_ratio_disparate_impact": 0.972,
+        "equalized_odds_difference": 0.0469,
+        "dpd_pass": true,
+        "eod_pass": true,
+        "dir_pass": true,
+        "group_approval_rates": {
+          "female": 0.5302,
+          "male": 0.5302,
+          "other": 0.5455
+        },
+        "group_sample_sizes": {
+          "male": 1260,
+          "female": 696,
+          "other": 44
+        }
+      },
+      "all_three_metrics_pass": true
+    },
+    "gender_on_deployed_model": {
+      "audit": {
+        "demographic_parity_difference": 0.1168,
+        "demographic_parity_ratio_disparate_impact": 0.8096,
+        "equalized_odds_difference": 0.1239,
+        "dpd_pass": false,
+        "eod_pass": false,
+        "dir_pass": true,
+        "group_approval_rates": {
+          "female": 0.5216,
+          "male": 0.4968,
+          "other": 0.6136
+        },
+        "group_sample_sizes": {
+          "male": 1260,
+          "female": 696,
+          "other": 44
+        }
+      },
+      "other_gender_sample_size": 44,
+      "other_gender_approval_rate": 0.6136,
+      "other_gender_95pct_ci": [
+        0.4698,
+        0.7575
+      ],
+      "population_approval_rate": 0.508,
+      "statistical_power_caveat": "'other' gender is 44 people in this holdout set; its 95% CI (0.4698, 0.7575) overlaps the population approval rate 0.508. The observed gap is not statistically distinguishable from sampling noise at this sample size -- collect more data before concluding this is bias, not just noise."
+    },
+    "recommended_gate_a_interpretation": "AUTOMATED PASS: F-001 AUC, Risk-Trend AUC, gender DPD/DIR/EOD (via isolated mitigation demo), geography DPD/DIR, income_band DPD/DIR. REQUIRES HUMAN (Risk & Compliance) SIGN-OFF, NOT AUTOMATED: geography EOD, income_band EOD -- both have a documented, base-rate-driven, mathematically explained reason for staying elevated, and the question of which fairness criterion to prioritize for a lending product is a policy decision, not something a script should silently resolve either way."
+  },
+  "classification": {
+    "f001_champion_vs_challenger": {
+      "n_test": 2000,
+      "champion": {
+        "threshold": 0.3288,
+        "accuracy": 0.7655,
+        "precision": 0.7046,
+        "recall": 0.9151,
+        "f1": 0.7962,
+        "confusion_matrix": {
+          "true_negative": 615,
+          "false_positive": 384,
+          "false_negative": 85,
+          "true_positive": 916
+        }
+      },
+      "challenger": {
+        "threshold": 0.3288,
+        "accuracy": 0.767,
+        "precision": 0.7095,
+        "recall": 0.9051,
+        "f1": 0.7954,
+        "confusion_matrix": {
+          "true_negative": 628,
+          "false_positive": 371,
+          "false_negative": 95,
+          "true_positive": 906
+        }
+      },
+      "prediction_drift_champion_vs_challenger": {
+        "psi_on_probability_output": 0.0149,
+        "mean_absolute_probability_difference": 0.0207,
+        "approve_deny_decision_flip_rate": 0.0255,
+        "interpretation": "PSI here compares the TWO MODELS' output distributions on the same borrowers, not one model's drift over time (that's monitoring/drift_report.py's job). Same PSI bands apply loosely: <0.1 near-identical behavior, 0.1-0.25 some divergence, >0.25 the challenger would meaningfully change who gets approved -- worth human review before promotion, not an automated go/no-go."
+      }
+    },
+    "risk_trend": {
+      "n_test": 2000,
+      "threshold": 0.5,
+      "accuracy": 0.9825,
+      "precision": 0.9821,
+      "recall": 0.9831,
+      "f1": 0.9826,
+      "confusion_matrix": {
+        "true_negative": 975,
+        "false_positive": 18,
+        "false_negative": 17,
+        "true_positive": 990
+      }
+    },
+    "caveat": "All figures on synthetic held-out data -- see README's 'what's real vs demo-grade' table. Champion/challenger prediction-drift PSI is a shadow-test proxy (see canary.py), not a live-traffic result."
+  }
+}

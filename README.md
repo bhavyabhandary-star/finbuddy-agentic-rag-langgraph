@@ -261,9 +261,20 @@ python -m mlops.real_data.shift       # where real profiles fall vs the syntheti
 python -m mlops.real_data.collect --vua <mobile>   # pull one consented profile + write the consent register
 ```
 
-Today: 1 profile, and it is Setu **sandbox** (mock accounts), with 0 repayment outcomes, so all four models are BLOCKED.
-That profile is outside the synthetic training range on 3 of 8 signals (its average transaction is about 14x the
+Today: 4 valid profiles, all Setu **sandbox** (mock accounts), with 0 repayment outcomes, so all four models are BLOCKED.
+Each is outside the synthetic training range on 3 of 8 signals (the average transaction is about 14 to 17x the
 synthetic 99th percentile). Full status, thresholds and the path to real data: [`docs/real_data_readiness.md`](docs/real_data_readiness.md).
+
+## Metrics, model card and review queue (added 2026-11-29, local until deployed)
+
+| Endpoint | What it returns | Evidence |
+|---|---|---|
+| `GET /metrics/summary` | Per-route (policy / credit_assessment / off_topic) requests, escalation rate, cache-hit rate, p50 / p95 latency, average tokens, estimated cost per query, live grounding or decision-verified rate; escalations by reason code; review-queue counts | Live operational telemetry, per process since the last restart; not accuracy |
+| `GET /metrics/model-card` | Algorithm, dataset, metrics with 95% CIs, release gates and an evidence label for every model; the router's dev and blind evaluation is recomputed from the committed sets; read-only | measured / simulated (synthetic) / estimated / not measured |
+| `GET /agent/review-queue` | Runs that ended in "review" or a hand-off, each with a reason code | Open API: needs `session_id` and shows only that session. Reviewer mode (every item) needs `FINBUDDY_API_KEY` configured and sent |
+| `POST /agent/feedback` | Now also takes `verdict`: `approve`, `reject` or `relabel` (with `correct_route`) | Written to `feedback/feedback.jsonl`; nothing trains on it until a human sets `reviewed` |
+
+The console has two matching tabs, **AI Metrics & Cost** and **Review Queue & Audit**. Cost per query uses a flat **assumed** $0.0002 per 1K tokens unless `LLM_PRICE_INPUT_PER_1K` and `LLM_PRICE_OUTPUT_PER_1K` are set, and the response says which it used (`pricing.source`). The scoring-model figures are a read-only, hash-recorded snapshot of the production repo (`scripts/refresh_model_card_snapshot.py`). The full architecture, scorecard, audit schemas, limitations and readiness gate are in [`docs/ARCHITECTURE_AND_METRICS.md`](docs/ARCHITECTURE_AND_METRICS.md).
 
 ## Credit decision: made by the model, validated against the evidence (2026-11-15)
 

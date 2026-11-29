@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from config import settings
 from guardrails.input_guardrails import redact_pii
@@ -35,6 +35,15 @@ class FeedbackRequest(BaseModel):
     route_was_correct: bool | None = None
     correct_route: Route | None = None
     comment: str | None = Field(default=None, max_length=settings.MAX_FEEDBACK_COMMENT_CHARS)
+    # A reviewer's verdict from the console's Review Queue: approve (the hand-off was right), reject (it was wrong), or relabel
+    # (the route was wrong, and correct_route says what it should have been). Optional and additive: plain thumbs up/down still works.
+    verdict: Literal["approve", "reject", "relabel"] | None = None
+
+    @model_validator(mode="after")
+    def _relabel_needs_a_route(self) -> "FeedbackRequest":
+        if self.verdict == "relabel" and self.correct_route is None:
+            raise ValueError("verdict 'relabel' needs correct_route")
+        return self
 
 
 @dataclass(frozen=True)
@@ -74,7 +83,7 @@ def append_feedback(record: dict, path: Path | None = None) -> Path:
     return target
 
 
-def build_record(request: FeedbackRequest, run: RecentRun, route_was_correct: bool | None) -> dict:
+def build_record(request: FeedbackRequest, run: RecentRun, route_was_correct: bool | None, reason_code: str | None = None) -> dict:
     comment = redact_pii(request.comment)[0] if request.comment else None
     return {
         "ts": time.time(),
@@ -86,5 +95,7 @@ def build_record(request: FeedbackRequest, run: RecentRun, route_was_correct: bo
         "correct_route": request.correct_route,
         "query": run.query,
         "comment": comment,
+        "verdict": request.verdict,
+        "reason_code": reason_code,  # why the run reached review, when it came through the Review Queue
         "reviewed": False,  # a human must flip this before the example can train anything
     }

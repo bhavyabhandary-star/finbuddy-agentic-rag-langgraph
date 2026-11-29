@@ -20,7 +20,7 @@
 </style>
 
 <div class="min-h-screen flex items-start sm:items-center justify-center p-2 sm:p-4 text-slate-800 dark:text-slate-100">
-<div class="w-full max-w-md bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-[28px] card-shadow shadow-2xl overflow-hidden border border-white/60 dark:border-slate-700/60 flex flex-col">
+<div id="appCard" class="w-full max-w-md bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-[28px] card-shadow shadow-2xl overflow-hidden border border-white/60 dark:border-slate-700/60 flex flex-col">
 
   <!-- Header (always visible) -->
   <div class="p-5 pb-0">
@@ -44,6 +44,16 @@
     </div>
   </div>
 
+  <!-- Top-level tabs: the assistant itself, live AI metrics and cost, and the human review queue (English only) -->
+  <div class="px-5 pb-3">
+    <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl text-[11px] font-bold" role="tablist" aria-label="Sections" id="topTabs">
+      <button data-tab="assistant" role="tab" aria-selected="true" class="top-tab flex-1 py-2 rounded-xl transition-all">Assistant</button>
+      <button data-tab="metrics" role="tab" aria-selected="false" class="top-tab flex-1 py-2 rounded-xl transition-all">AI Metrics &amp; Cost</button>
+      <button data-tab="review" role="tab" aria-selected="false" class="top-tab flex-1 py-2 rounded-xl transition-all">Review Queue &amp; Audit</button>
+    </div>
+  </div>
+
+<div id="panel-assistant">
   <!-- VIEW: credit-assessment input -->
   <div id="view-input" class="px-5 pb-5">
     <div class="flex items-center justify-between mb-3">
@@ -130,6 +140,37 @@
     </div>
   </div>
 
+</div><!-- /panel-assistant -->
+
+  <!-- TAB: AI metrics and cost -->
+  <div id="panel-metrics" hidden class="px-5 pb-5">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-[11px] font-extrabold text-slate-400 dark:text-slate-500 tracking-wider uppercase">AI metrics &amp; cost</h2>
+      <button id="metricsRefresh" class="text-[11px] font-extrabold text-blue-600 dark:text-blue-400">Refresh</button>
+    </div>
+    <p class="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-relaxed">Live numbers from this server since its last restart (they reset on restart and are not accuracy: production has no ground truth). Accuracy figures come from the held-out evaluation sets, shown as the benchmark.</p>
+    <p id="metricsError" hidden class="mb-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 rounded-xl p-3 text-xs"></p>
+    <div id="metricsKpis" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4"></div>
+    <h3 class="text-[11px] font-extrabold text-slate-400 dark:text-slate-500 tracking-wider uppercase mb-2">By route</h3>
+    <div class="overflow-x-auto custom-scrollbar mb-2"><table id="routeTable" class="w-full text-[11px] text-left min-w-[34rem]"></table></div>
+    <p id="pricingNote" class="text-[10px] text-slate-400 dark:text-slate-500 mb-4 leading-relaxed"></p>
+    <h3 class="text-[11px] font-extrabold text-slate-400 dark:text-slate-500 tracking-wider uppercase mb-2">Model card</h3>
+    <div id="modelCard" class="space-y-2 mb-2"></div>
+    <p id="modelCardFoot" class="text-[10px] text-slate-400 dark:text-slate-500 leading-relaxed"></p>
+  </div>
+
+  <!-- TAB: review queue and audit -->
+  <div id="panel-review" hidden class="px-5 pb-5">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-[11px] font-extrabold text-slate-400 dark:text-slate-500 tracking-wider uppercase">Review queue &amp; audit</h2>
+      <button id="reviewRefresh" class="text-[11px] font-extrabold text-blue-600 dark:text-blue-400">Refresh</button>
+    </div>
+    <p class="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-relaxed">Requests that ended in <b>review</b> or a hand-off to a person, with the reason. Your verdict is logged through <code>POST /agent/feedback</code> as unreviewed feedback; nothing trains on it until a human marks it reviewed. You see only this browser session's requests unless a reviewer API key is entered (and configured on the server).</p>
+    <input id="reviewerKey" type="password" autocomplete="off" placeholder="Reviewer API key (optional, kept in memory only)" class="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs mb-3">
+    <p id="reviewError" hidden class="mb-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 rounded-xl p-3 text-xs"></p>
+    <div id="reviewCounts" class="flex flex-wrap gap-2 mb-3"></div>
+    <div id="reviewList" class="space-y-3"></div>
+  </div>
 </div>
 </div>
 
@@ -667,4 +708,211 @@
   applyStrings();
   renderGreeting();
   checkHealth();
+</script>
+
+<script>
+// AI Metrics & Cost tab and Review Queue & Audit tab. English only. Reads /metrics/summary, /metrics/model-card, /agent/review-queue and
+// writes verdicts to /agent/feedback. Every dynamic string goes through escapeHtml.
+(function () {
+  const TAB_ON = ['bg-white', 'dark:bg-slate-900', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm'];
+  const TAB_OFF = ['text-slate-500', 'dark:text-slate-400'];
+  const card = document.getElementById('appCard');
+  const panels = { assistant: document.getElementById('panel-assistant'), metrics: document.getElementById('panel-metrics'), review: document.getElementById('panel-review') };
+  const $ = (id) => document.getElementById(id);
+  const dash = '\u2014';
+  const num = (v, d = 1) => (v === null || v === undefined || Number.isNaN(v)) ? dash : Number(v).toFixed(d);
+  const pct = (v, d = 1) => (v === null || v === undefined) ? dash : Number(v).toFixed(d) + '%';
+  const usd = (v) => (v === null || v === undefined) ? dash : '$' + Number(v).toFixed(6);
+  const ms = (v) => (v === null || v === undefined) ? dash : Math.round(v) + ' ms';
+  const frac = (v, d = 1) => (v === null || v === undefined) ? dash : (v * 100).toFixed(d) + '%';
+  const ci = (c) => c ? ' (95% CI ' + (c[0] * 100).toFixed(1) + '\u2013' + (c[1] * 100).toFixed(1) + '%)' : '';
+  const ROUTE_LABEL = { policy: 'Policy (RAG)', credit_assessment: 'Credit', off_topic: 'Off-topic', unrouted: 'Unrouted' };
+  const EVIDENCE_STYLE = {
+    measured: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900',
+    simulated: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900',
+    estimated: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    not_measured: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900',
+  };
+  const badge = (kind) => '<span class="inline-block text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded border ' + (EVIDENCE_STYLE[kind] || EVIDENCE_STYLE.estimated) + '">' + escapeHtml((kind || '').replace('_', ' ')) + '</span>';
+
+  function showTab(name) {
+    Object.entries(panels).forEach(([k, el]) => { el.hidden = k !== name; });
+    document.querySelectorAll('.top-tab').forEach((b) => {
+      const on = b.dataset.tab === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      TAB_ON.forEach((c) => b.classList.toggle(c, on));
+      TAB_OFF.forEach((c) => b.classList.toggle(c, !on));
+    });
+    card.classList.toggle('max-w-md', name === 'assistant');
+    card.classList.toggle('max-w-3xl', name !== 'assistant');
+    if (name === 'metrics') loadMetrics();
+    if (name === 'review') loadReview();
+  }
+  document.getElementById('topTabs').addEventListener('click', (e) => { const b = e.target.closest('.top-tab'); if (b) showTab(b.dataset.tab); });
+  showTab('assistant');
+
+  async function getJson(path, headers) {
+    const res = await fetch(API_BASE + path, { headers: headers || {} });
+    if (!res.ok) { let d = ''; try { d = (await res.json()).detail || ''; } catch (e) { /* not json */ } throw new Error('HTTP ' + res.status + (d ? ': ' + d : '')); }
+    return res.json();
+  }
+
+  // ------------------------------------------------------------- metrics
+  function kpi(label, value, sub) {
+    return '<div class="bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200/70 dark:border-slate-700 p-3 card-shadow"><span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">' + escapeHtml(label) +
+      '</span><span class="block text-lg font-black text-slate-800 dark:text-slate-100 mt-0.5">' + escapeHtml(value) + '</span>' + (sub ? '<span class="block text-[10px] text-slate-400 dark:text-slate-500">' + escapeHtml(sub) + '</span>' : '') + '</div>';
+  }
+
+  function benchmark(route, mc) {
+    try {
+      const pc = mc.router.evaluation.combined.per_class;
+      const recall = pc[route] ? 'router recall ' + frac(pc[route].recall) + ' (n=' + pc[route].support + ')' : '';
+      if (route === 'policy') return recall + '; RAG faithfulness ' + num(mc.generator.rag_evaluation.claim_faithfulness_mean, 3) + ' (n=' + mc.generator.rag_evaluation.n_questions + ')';
+      if (route === 'credit_assessment') { const d = mc.generator.credit_decision_evaluation.overall; return recall + '; decisions correct ' + d.correct + '/' + d.n; }
+      return recall;
+    } catch (e) { return dash; }
+  }
+
+  function liveQuality(q) {
+    if (!q || !q.metric) return dash;
+    const label = q.metric === 'grounding_pass_rate_fresh_answers' ? 'grounding pass' : 'decision verified';
+    return q.value_pct === null ? dash : label + ' ' + pct(q.value_pct) + ' (n=' + q.n + ')';
+  }
+
+  function renderRoutes(summary, mc) {
+    const head = ['Route', 'Calls', 'Pass rate / accuracy', 'p50 / p95', 'Fallback', 'Avg tokens in / out', 'Est. $ / call'];
+    let html = '<thead><tr class="text-[10px] uppercase tracking-wide text-slate-400 dark:text-slate-500">' + head.map((h) => '<th class="py-1.5 pr-2 font-extrabold">' + h + '</th>').join('') + '</tr></thead><tbody>';
+    Object.entries(summary.routes).forEach(([name, r]) => {
+      html += '<tr class="border-t border-slate-200/70 dark:border-slate-700 align-top"><td class="py-2 pr-2 font-bold text-slate-700 dark:text-slate-200">' + escapeHtml(ROUTE_LABEL[name] || name) + '</td>' +
+        '<td class="py-2 pr-2">' + r.requests + '</td>' +
+        '<td class="py-2 pr-2"><span class="block">Live: ' + escapeHtml(liveQuality(r.live_quality)) + '</span><span class="block text-slate-400 dark:text-slate-500">Benchmark: ' + escapeHtml(benchmark(name, mc)) + '</span></td>' +
+        '<td class="py-2 pr-2 whitespace-nowrap">' + ms(r.latency_ms.p50) + ' / ' + ms(r.latency_ms.p95) + '</td>' +
+        '<td class="py-2 pr-2">' + pct(r.escalation_rate_pct) + '</td>' +
+        '<td class="py-2 pr-2 whitespace-nowrap">' + num(r.avg_input_tokens_per_request, 0) + ' / ' + num(r.avg_output_tokens_per_request, 0) + '</td>' +
+        '<td class="py-2 pr-2">' + usd(r.est_cost_usd_per_query) + '</td></tr>';
+    });
+    $('routeTable').innerHTML = html + '</tbody>';
+  }
+
+  function renderModelCard(mc) {
+    const rows = [];
+    try {
+      const ev = mc.router.evaluation;
+      rows.push(['Intent Router', mc.router.algorithm, 'Blind ' + frac(ev.blind.accuracy) + ' (' + ev.blind.correct + '/' + ev.blind.n + ')' + ci(ev.blind.ci95) + ', dev ' + frac(ev.dev.accuracy) + ' (' + ev.dev.correct + '/' + ev.dev.n + '), macro-F1 on blind ' + num(ev.blind.macro_f1, 3), 'measured']);
+    } catch (e) { rows.push(['Intent Router', '', 'not available', 'not_measured']); }
+    rows.push(['Embeddings + cross-encoder', mc.embeddings.name + ' + ' + mc.reranker.name, 'Evidence threshold ' + mc.reranker.sufficiency_threshold + '; ' + mc.embeddings.chunks + ' chunks; precision@K not measured', 'measured']);
+    const g = mc.generator, rag = g.rag_evaluation, dec = g.credit_decision_evaluation;
+    rows.push(['Generator (LLM)', g.hf_model + ' via ' + g.hf_provider + ' (not fine-tuned)', 'RAG faithfulness ' + num(rag.claim_faithfulness_mean, 3) + ' (n=' + rag.n_questions + '); credit decisions ' + dec.overall.correct + '/' + dec.overall.n + ci(dec.overall.ci95), 'measured']);
+    const sm = mc.scoring_models;
+    if (sm && sm['F-001']) {
+      rows.push(['F-001 credit score', sm['F-001'].algorithm, 'AUC ' + num(sm['F-001'].auc_calibrated_holdout, 4) + ', Brier ' + num(sm['F-001'].brier_holdout, 4) + ' (synthetic test set, n=' + sm['F-001'].dataset.test + ')', 'simulated']);
+      rows.push(['F-006 anomaly', sm['F-006'].algorithm, 'Precision ' + num(sm['F-006'].precision, 3) + ', recall ' + num(sm['F-006'].recall, 3) + ' on injected synthetic anomalies', 'simulated']);
+      const d = sm['F-012'].demographic_parity_difference;
+      rows.push(['F-012 fairness rule', sm['F-012'].algorithm, 'Parity gap geography ' + num(d.geography.before, 3) + ' \u2192 ' + num(d.geography.after, 3) + ', income band ' + num(d.income_band.before, 3) + ' \u2192 ' + num(d.income_band.after, 3) + '; equalized-odds gap open', 'simulated']);
+      rows.push(['Risk-Trend', sm['Risk-Trend'].algorithm, 'ROC-AUC ' + num(sm['Risk-Trend'].roc_auc_holdout, 4) + ' (synthetic)', 'simulated']);
+    }
+    const verdicts = (mc.real_data_readiness && mc.real_data_readiness.verdicts) || [];
+    if (Array.isArray(verdicts) && verdicts.length) {
+      const blocked = verdicts.filter((v) => !v.eligible).length;
+      rows.push(['Real-data retraining gate', 'readiness check', blocked + ' of ' + verdicts.length + ' models BLOCKED (needs consented real data and outcomes)', 'measured']);
+    }
+    $('modelCard').innerHTML = rows.map((r) => '<div class="bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200/70 dark:border-slate-700 p-3"><div class="flex items-start justify-between gap-2"><span class="text-xs font-extrabold text-slate-800 dark:text-slate-100">' +
+      escapeHtml(r[0]) + '</span>' + badge(r[3]) + '</div><span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">' + escapeHtml(r[1]) + '</span><span class="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mt-1">' + escapeHtml(r[2]) + '</span></div>').join('');
+    $('modelCardFoot').textContent = 'Simulated = measured on synthetic data (describes the data generator, not real borrowers). Measured figures are reproducible; see GET /metrics/model-card and docs/ARCHITECTURE_AND_METRICS.md.';
+  }
+
+  async function loadMetrics() {
+    $('metricsError').hidden = true;
+    try {
+      const [summary, mc] = await Promise.all([getJson('/metrics/summary'), getJson('/metrics/model-card')]);
+      const k = summary.kpis;
+      $('metricsKpis').innerHTML = [
+        kpi('Requests', String(k.requests), 'since restart'), kpi('Hand-off rate', pct(k.escalation_rate_pct), 'escalated or under review'), kpi('Cache hits', pct(k.cache_hit_rate_pct)),
+        kpi('Latency p50 / p95', ms(k.latency_ms.p50) + ' / ' + ms(k.latency_ms.p95), 'last ' + k.latency_ms.window + ' requests'), kpi('Est. cost / query', usd(k.est_cost_usd_per_query), k.llm_calls + ' LLM calls'),
+        kpi('Tokens in / out', k.input_tokens + ' / ' + k.output_tokens),
+      ].join('');
+      renderRoutes(summary, mc);
+      const p = summary.pricing;
+      $('pricingNote').textContent = 'Cost per call = tokens x price. Price used: $' + p.input_per_1k_usd + ' in / $' + p.output_per_1k_usd + ' out per 1K tokens (' + p.source + '): ' + p.note + '.';
+      renderModelCard(mc);
+    } catch (e) {
+      $('metricsError').hidden = false;
+      $('metricsError').textContent = 'Could not load metrics (' + e.message + '). If the server uses an API key, /metrics is key-protected.';
+    }
+  }
+  $('metricsRefresh').addEventListener('click', loadMetrics);
+
+  // ------------------------------------------------------------- review queue
+  const REASON_TEXT = {
+    anomaly_flagged: 'Profile flagged as unusual', decision_review: 'Model chose review', decision_unverified: 'Decision could not be verified', decision_inconsistent: 'Decision contradicted the evidence',
+    ungrounded_answer: 'Answer not supported by the sources', insufficient_evidence: 'Not enough evidence retrieved', off_topic: 'Off-topic question', llm_unavailable: 'Language model unavailable',
+    invalid_structured_output: 'Model returned invalid output', scoring_unreachable: 'Scoring service unreachable', missing_profile_signals: 'No profile numbers supplied', internal_error: 'Internal error', model_escalated: 'Model asked for a person',
+  };
+  let reviewItems = [];
+
+  function renderReview(data) {
+    const c = data.counts;
+    $('reviewCounts').innerHTML = ['pending', 'approved', 'rejected', 'relabelled'].map((s) => '<span class="text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-1 rounded-lg">' + s + ': ' + (c.by_status[s] || 0) + '</span>').join('') +
+      '<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 px-1 py-1">scope: ' + escapeHtml(data.scope) + '</span>';
+    reviewItems = data.items;
+    if (!reviewItems.length) {
+      $('reviewList').innerHTML = '<p class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 leading-relaxed">Nothing to review yet. In the Assistant tab, pick Meena (flagged profile, ends in review) or ask an off-topic question, then come back and refresh.</p>';
+      return;
+    }
+    $('reviewList').innerHTML = reviewItems.map((it, i) => {
+      const when = new Date(it.ts * 1000).toLocaleTimeString();
+      const meta = [it.decision ? 'decision: ' + it.decision : null, it.credit_score ? 'score ' + it.credit_score : null, it.route_confidence != null ? 'route confidence ' + num(it.route_confidence, 2) : null,
+        it.top_score != null ? 'evidence score ' + num(it.top_score, 2) : null, it.grounding ? 'grounding ' + it.grounding : null, it.failure_reason ? 'failure: ' + it.failure_reason : null].filter(Boolean).join(' \u00b7 ');
+      const done = it.status !== 'pending';
+      const btn = 'text-[11px] font-extrabold px-3 py-1.5 rounded-lg border ';
+      return '<div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200/70 dark:border-slate-700 p-3.5 card-shadow" data-i="' + i + '">' +
+        '<div class="flex flex-wrap items-center gap-1.5 mb-2"><span class="text-[10px] font-extrabold uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 px-2 py-0.5 rounded-md">' + escapeHtml(ROUTE_LABEL[it.route] || it.route || 'unrouted') + '</span>' +
+        '<span class="text-[10px] font-extrabold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-900">' + escapeHtml(it.reason_code) + '</span>' +
+        '<span class="text-[10px] font-bold ' + (done ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400') + '">' + escapeHtml(it.status) + (it.correct_route ? ' \u2192 ' + escapeHtml(it.correct_route) : '') + '</span><span class="ml-auto text-[10px] text-slate-400">' + escapeHtml(when) + '</span></div>' +
+        '<p class="text-[11px] text-slate-500 dark:text-slate-400 mb-1"><b>' + escapeHtml(REASON_TEXT[it.reason_code] || it.reason_code) + '.</b> Run <code>' + escapeHtml(it.run_id.slice(0, 8)) + '</code></p>' +
+        '<p class="text-xs text-slate-700 dark:text-slate-200 italic mb-1.5">\u201c' + escapeHtml(it.query) + '\u201d</p>' +
+        '<p class="text-[11px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/50 rounded-lg p-2 mb-1.5"><span class="block text-[10px] font-extrabold uppercase tracking-wide text-slate-400 mb-0.5">What the person was shown</span>' + escapeHtml(it.answer) + '</p>' +
+        '<p class="text-[10px] text-slate-400 dark:text-slate-500 mb-2.5">' + escapeHtml(meta || '') + '</p>' +
+        '<div class="flex flex-wrap items-center gap-2"><button data-act="approve" class="' + btn + 'border-emerald-300 text-emerald-700 dark:text-emerald-400 dark:border-emerald-800">Approve</button>' +
+        '<button data-act="reject" class="' + btn + 'border-rose-300 text-rose-700 dark:text-rose-400 dark:border-rose-800">Reject</button>' +
+        '<select class="relabel-sel text-[11px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-2 py-1.5"><option value="policy">policy</option><option value="credit_assessment">credit_assessment</option><option value="off_topic">off_topic</option></select>' +
+        '<button data-act="relabel" class="' + btn + 'border-blue-300 text-blue-700 dark:text-blue-400 dark:border-blue-800">Re-label route</button></div>' +
+        '<p class="text-[10px] text-slate-400 mt-1.5">Approve = the hand-off was right. Reject = it should not have happened. Re-label = the route was wrong.</p></div>';
+    }).join('');
+  }
+
+  async function loadReview() {
+    $('reviewError').hidden = true;
+    const key = $('reviewerKey').value.trim();
+    try {
+      const path = key ? '/agent/review-queue' : '/agent/review-queue?session_id=' + encodeURIComponent(sessionId);
+      renderReview(await getJson(path, key ? { 'X-API-Key': key } : {}));
+    } catch (e) {
+      $('reviewError').hidden = false;
+      $('reviewError').textContent = 'Could not load the review queue (' + e.message + ').' + (key ? ' Reviewer mode needs the server to be configured with an API key.' : '');
+    }
+  }
+  $('reviewRefresh').addEventListener('click', loadReview);
+
+  $('reviewList').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const wrap = b.closest('[data-i]');
+    const it = reviewItems[Number(wrap.dataset.i)];
+    const verdict = b.dataset.act;
+    const body = { run_id: it.run_id, rating: verdict === 'approve' ? 'up' : 'down', verdict, comment: 'reviewer verdict from the console: ' + verdict };
+    if (verdict === 'relabel') body.correct_route = wrap.querySelector('.relabel-sel').value;
+    const key = $('reviewerKey').value.trim();
+    b.disabled = true;
+    try {
+      const res = await fetch(API_BASE + '/agent/feedback', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, key ? { 'X-API-Key': key } : {}), body: JSON.stringify(body) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      await loadReview();
+    } catch (err) {
+      $('reviewError').hidden = false;
+      $('reviewError').textContent = 'Could not record the verdict (' + err.message + ').';
+      b.disabled = false;
+    }
+  });
+})();
 </script>

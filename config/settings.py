@@ -108,6 +108,11 @@ LOW_CONFIDENCE_RATE_RED = 0.45
 DRIFT_MIN_SAMPLES = 30  # no confidence-drift tier is reported before this many routed requests
 MISROUTE_MIN_FEEDBACK = 10  # ...nor a misroute tier before this many human feedback verdicts
 LATENCY_WINDOW = 500  # most recent requests kept for p50 / p95
+# Dashboard pricing (GET /metrics/summary). The per-run cost in /metrics stays null until a real price is configured; the
+# dashboard instead applies this flat ASSUMED rate so a cost per query is always shown and is deterministic. It is not any
+# provider's price list: set LLM_PRICE_INPUT_PER_1K and LLM_PRICE_OUTPUT_PER_1K to replace it, and the response says which was used.
+LLM_PRICE_DEFAULT_PER_1K_TOKENS = 0.0002
+REVIEW_QUEUE_LIMIT = 500  # most recent review / escalation items kept in memory (api/main.py, observability/review_queue.py)
 
 # ---- Evaluation -------------------------------------------------------------
 # Below this fraction of scenarios routed correctly, `eval.evaluate_agent --gate`
@@ -215,3 +220,13 @@ def llm_price_per_1k_tokens() -> tuple[float, float] | None:
         )
     except (KeyError, ValueError):
         return None
+
+
+def llm_price_for_summary() -> tuple[float, float, str]:
+    """(input, output, source) USD per 1K tokens for the dashboard. source is "env" when both LLM_PRICE_* variables are set,
+    otherwise "default" (the flat LLM_PRICE_DEFAULT_PER_1K_TOKENS assumption). Unlike llm_price_per_1k_tokens() this never
+    returns None, so the dashboard can show a deterministic cost per query; the source field keeps it honest."""
+    price = llm_price_per_1k_tokens()
+    if price is not None:
+        return price[0], price[1], "env"
+    return LLM_PRICE_DEFAULT_PER_1K_TOKENS, LLM_PRICE_DEFAULT_PER_1K_TOKENS, "default"

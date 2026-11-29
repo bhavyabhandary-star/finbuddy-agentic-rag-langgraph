@@ -22,7 +22,7 @@ from contextlib import asynccontextmanager
 from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import Body, Depends, FastAPI, Header, HTTPException
+from fastapi import Body, Depends, FastAPI, Header, HTTPException, Query
 from fastapi.concurrency import iterate_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -44,7 +44,9 @@ from agent.nodes.aa import _normalise_status, default_client
 from ingestion.setu_feed import load_cached_real_profile
 from memory.consent_store import default_store
 from mlops.intent_router import drift_monitor
+from observability import model_card
 from observability.metrics import metrics
+from observability.review_queue import ReviewQueue, item_from_response, reason_code
 from observability.tracing import trace_run
 from tools.schemas import CreditAssessmentResult
 
@@ -95,6 +97,7 @@ _cache = ResponseCache()
 # Test hook / override point for the live Account Aggregator path (None = real Setu client + default SQLite store).
 _AA: dict = {"client": None, "store": None}
 _recent_runs = RecentRuns()
+_review_queue = ReviewQueue()
 _PROTECTED = [Depends(require_api_key), Depends(enforce_rate_limit)]
 
 
@@ -209,7 +212,26 @@ def health() -> dict:
 def get_metrics() -> dict:
     snapshot = metrics.snapshot()
     snapshot["cache"] = {"entries": len(_cache), "hits": _cache.hits, "misses": _cache.misses}
+    snapshot["routes"] = metrics.route_summary()["routes"]  # additive: the per-route breakdown also lives here
     return snapshot
+
+
+@app.get("/metrics/summary", dependencies=[Depends(require_api_key)])
+def get_metrics_summary() -> dict:
+    """Dashboard view: KPIs, a per-route breakdown (policy / credit_assessment / off_topic), the escalated runs by reason, the
+    pricing used for the cost estimate and the review-queue counts. Live and per process: it is operational telemetry, not accuracy."""
+    summary = metrics.route_summary()
+    summary["cache"] = {"entries": len(_cache), "hits": _cache.hits, "misses": _cache.misses}
+    summary["review_queue"] = _review_queue.counts()
+    summary["router_drift"] = drift_monitor.drift_summary()
+    return summary
+
+
+@app.get("/metrics/model-card", dependencies=[Depends(require_api_key)])
+def get_model_card() -> dict:
+    """Read-only: the algorithm, dataset, metric, confidence interval, release gate and evidence label for each model. The router's
+    evaluation is recomputed from the committed eval sets; everything else is read from committed result files."""
+    return model_card.build()
 
 
 def _resolve_credit_signals(request: "AgentRunRequest") -> dict:
@@ -297,11 +319,15 @@ def _response_from_result(result: dict, run_id: str, pii_kinds: list[str]) -> Ag
 
 
 def _finish(
-    response: AgentRunResponse, request: AgentRunRequest, query: str, started: float, cost_summary: dict | None
+    response: AgentRunResponse, request: AgentRunRequest, query: str, started: float, cost_summary: dict | None,
+    session_id: str | None = None,
 ) -> AgentRunResponse:
     _recent_runs.remember(
         response.run_id or "", RecentRun(query=query, route=response.route, escalated=response.escalate_to_human)
     )
+    item = item_from_response(response, session_id=session_id or request.session_id or "", query=query)
+    if item is not None:
+        _review_queue.add(item)
     metrics.record_request(
         route=response.route,
         route_confidence=response.route_confidence,
@@ -311,6 +337,9 @@ def _finish(
         latency_seconds=time.perf_counter() - started,
         pii_redacted=bool(response.pii_redacted),
         cost_summary=cost_summary,
+        grounding=response.grounding,
+        decision=response.decision,
+        reason_code=reason_code(response) if response.escalate_to_human else None,
     )
     return response
 
@@ -329,7 +358,7 @@ def run_agent(request: AgentRunRequest) -> AgentRunResponse:
             with trace_run(run_id=run_id) as tracer:
                 tracer.log_step("api", decision="served from response cache", session_id=session_id, query=query)
             hit = cached.model_copy(update={"run_id": run_id, "cache_hit": True, "pii_redacted": pii_kinds})
-            return _finish(hit, request, query, started, None)
+            return _finish(hit, request, query, started, None, session_id)
 
     cost_summary = None
     with trace_run(run_id=run_id) as tracer:
@@ -346,7 +375,7 @@ def run_agent(request: AgentRunRequest) -> AgentRunResponse:
 
     if cacheable and response.route == "policy" and not response.escalate_to_human and not response.failure_reason:
         _cache.put(query, request.response_language, response)
-    return _finish(response, request, query, started, cost_summary)
+    return _finish(response, request, query, started, cost_summary, session_id)
 
 
 @app.post("/agent/run/stream", dependencies=_PROTECTED)
@@ -381,7 +410,7 @@ async def run_agent_stream(request: AgentRunRequest):
             cost_summary = tracer.cost.summary()
         if final_state:
             yield {"event": "final", "data": final_state.get("answer", "")}
-            _finish(_response_from_result(final_state, run_id, pii_kinds), request, query, started, cost_summary)
+            _finish(_response_from_result(final_state, run_id, pii_kinds), request, query, started, cost_summary, session_id)
 
     return EventSourceResponse(event_generator())
 
@@ -430,5 +459,26 @@ def submit_feedback(request: FeedbackRequest) -> dict:
     if route_was_correct is not None:
         drift_monitor.record_routing_outcome(route_was_correct)
 
-    append_feedback(build_record(request, run, route_was_correct))
-    return {"status": "recorded", "route_was_correct": route_was_correct}
+    queued = _review_queue.get(request.run_id)
+    append_feedback(build_record(request, run, route_was_correct, queued.reason_code if queued else None))
+    marked = _review_queue.mark(request.run_id, request.verdict, request.correct_route) if request.verdict else False
+    return {"status": "recorded", "route_was_correct": route_was_correct, "review_item_updated": marked}
+
+
+@app.get("/agent/review-queue", dependencies=_PROTECTED)
+def review_queue(
+    session_id: str | None = Query(default=None, pattern=r"^[A-Za-z0-9_-]{1,64}$"),
+    status: Literal["pending", "approved", "rejected", "relabelled"] | None = None,
+    limit: int = Query(default=100, ge=1, le=500),
+) -> dict:
+    """Runs that ended in "review" or a hand-off, with a reason code, for a human to approve, reject or re-label via
+    POST /agent/feedback. Reviewer mode (every item) needs the API key to be configured and sent; on the open demo API a caller
+    sees only the items of the session_id they pass, because other people's questions are not for a public API to list."""
+    reviewer = settings.api_key() is not None  # require_api_key has already checked the key when one is configured
+    if not reviewer and not session_id:
+        raise HTTPException(status_code=400, detail="session_id is required unless the reviewer API key is configured and sent.")
+    return {
+        "scope": "all" if reviewer and not session_id else "session",
+        "counts": _review_queue.counts(session_id=session_id),
+        "items": _review_queue.list(session_id=session_id, status=status, limit=limit),
+    }
