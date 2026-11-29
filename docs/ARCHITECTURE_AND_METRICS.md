@@ -67,8 +67,8 @@ Not implemented: multi-agent LLM collaboration, LLM tool selection or planning, 
 |---|---|---|---|---|---|---|
 | 1 | Intent Router | TF-IDF (1 to 2 grams) + Logistic Regression, elastic-net, saga, `random_state=42` | 241 hand-written labelled queries (one author). Dev set 66, blind set 30 | Blind **80.0%** (24 of 30, CI 62.7 to 90.5%), macro F1 0.800. Dev 97.0% (64 of 66, CI 89.6 to 99.2%), optimistic. Per-class recall on blind: policy 0.90, credit 0.80, off_topic 0.70 | Accuracy at least 75% on each set; recall at least 60% per route; Jaccard below 0.7 leakage test; human sign-off | measured |
 | 2 | Dense embeddings | `all-MiniLM-L6-v2`, Chroma cosine HNSW | 5 RBI / DPDP PDFs, 1,021 paragraph chunks | recall@5 **18/22 (82%)**, recall@1 9/22 (41%) for the full retrieval path, see section 4 | none | measured (22 questions, regex-labelled); precision@k not measured |
-| 3 | BM25 | BM25 keyword scoring, blended 0.7 dense + 0.3 BM25, pool of 15 | same corpus | None computed; blend weights are a design choice, not tuned | none | not measured |
-| 4 | Cross-encoder | `cross-encoder/ms-marco-MiniLM-L-6-v2`, sigmoid; the top score is the evidence-sufficiency signal | pairs from the same corpus | Spot check: a true match scored 0.996, irrelevant passages about 0.00003 (`tools/rag_tools.py`) | sufficiency at least 0.5 at runtime | measured (spot check only) |
+| 3 | BM25 | BM25 scoring over the dense top 15 only, blended 0.7 dense + 0.3 BM25 to order the pool; the cross-encoder then re-sorts all 15, so the blend cannot change the returned chunks (`tools/rag_tools.py`) | same corpus | None needed: no effect on the result by construction | none | by construction |
+| 4 | Cross-encoder | `cross-encoder/ms-marco-MiniLM-L-6-v2`, sigmoid; the top score is the evidence-sufficiency signal | pairs from the same corpus | Spot check: a true match scored 0.996, irrelevant passages about 0.00003 (`tools/rag_tools.py`); then measured on 44 questions (section 4): conservative, answer-bearing chunks scored 0.0001 to 1.0 | sufficiency at least 0.5 at runtime | measured (small set) |
 | 5 | F-001 credit score | XGBoost (200 trees, depth 4, lr 0.08) + isotonic calibration (5-fold); score = 300 + p x 550 | Synthetic, fixed seed; 8,000 train / 2,000 test | AUC **0.8824** (raw 0.8800), Brier **0.1395**. At threshold 0.3288: accuracy 0.7655, precision **0.7046**, recall **0.9151**, F1 0.7962; TN 615, FP 384, FN 85, TP 916 | AUC at least 0.82 (passed) | simulated |
 | 6 | F-003 explainability | Tree SHAP (`pred_contribs`); top 3 mapped to fixed templates (`FACTOR_TEMPLATES`) | n/a (explains F-001) | latency about 36 ms; no accuracy metric applies | none | measured (latency only) |
 | 7 | F-006 anomaly | Isolation Forest, 200 trees, contamination 0.03 (unsupervised) | Synthetic; 2,000 test rows with 55 injected anomalies | 58 flagged; precision **0.8448**, recall **0.8909** against the injected anomalies | none defined in the spec | simulated |
@@ -110,7 +110,7 @@ flowchart TD
   A["POST /agent/run<br/>query, session_id, optional credit_signals or aa_handle"] --> B["validate, rate limit, PII redact"]
   B -->|"cache hit (policy only, 6 h)"| Z["response"]
   B --> C["route: TF-IDF + LogReg"]
-  C -->|"policy"| D["retrieve: dense + BM25, pool 15, cross-encoder"]
+  C -->|"policy"| D["retrieve: dense top 15, BM25 re-weight, cross-encoder"]
   C -->|"credit_assessment"| E["credit_assessment: POST /api/v1/score"]
   C -->|"credit + aa_handle"| F["aa_consent, aa_fetch (or aa_pending)"]
   C -->|"off_topic"| X["escalate (fixed text, no LLM)"]
