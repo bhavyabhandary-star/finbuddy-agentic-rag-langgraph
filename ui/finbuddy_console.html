@@ -17,10 +17,55 @@
   [hidden] { display: none !important; }
   .glow-blue { box-shadow: 0 10px 28px -6px rgba(37, 99, 235, 0.38); }
   .card-shadow { box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 20px -6px rgba(15,23,42,0.06); }
+
+  /* The Metrics and Review tabs are read from across a room in demos: raise their small type. */
+  #panel-metrics .text-\[9px\], #panel-metrics .text-\[10px\], #panel-review .text-\[10px\] { font-size: 12px; line-height: 1.45; }
+  #panel-metrics .text-\[11px\], #panel-review .text-\[11px\] { font-size: 13px; line-height: 1.5; }
+  #panel-metrics .text-xs, #panel-review .text-xs { font-size: 14px; line-height: 1.5; }
+  @media (min-width: 1024px) {
+    #panel-metrics .text-\[9px\], #panel-metrics .text-\[10px\], #panel-review .text-\[10px\] { font-size: 13px; }
+    #panel-metrics .text-\[11px\], #panel-review .text-\[11px\] { font-size: 15px; }
+    #panel-metrics .text-xs, #panel-review .text-xs { font-size: 16px; }
+    #panel-metrics .text-lg { font-size: 26px; line-height: 1.25; }
+  }
+  /* The page has no doctype, so tables do not inherit text colour: without this the values are black on the dark theme. */
+  #routeTable { color: inherit; }
+  /* On a phone the seven-column route table becomes one card per route. */
+  @media (max-width: 639px) {
+    #routeTable, #routeTable tbody, #routeTable tr, #routeTable td { display: block; width: 100%; }
+    #routeTable thead { display: none; }
+    #routeTable tr { border: 1px solid rgba(148,163,184,0.35); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; }
+    #routeTable td[data-label] { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+    #routeTable td[data-label]::before { content: attr(data-label); font-weight: 700; color: #94a3b8; }
+    #routeTable td.wide[data-label] { display: block; }
+    #routeTable td.wide[data-label]::before { display: block; }
+  }
+  /* Polish: readable secondary text, aligned numbers, clear hover / focus states. */
+  body .text-slate-400 { color: #64748b; }
+  @media (prefers-color-scheme: dark) { body .dark\:text-slate-500, body .dark\:text-slate-400 { color: #94a3b8; } }
+  #appCard { transition: max-width .25s ease; }
+  #langSwitch, #topTabs { max-width: 34rem; margin-left: auto; margin-right: auto; }
+  #metricsKpis, #routeTable, #scoreValue { font-variant-numeric: tabular-nums; }
+  #metricsKpis > div { border-top: 3px solid #3b82f6; }
+  #routeTable tbody tr:hover { background: rgba(59,130,246,0.06); }
+  @media (min-width: 1024px) { #modelCard { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; } #modelCard > * { margin: 0; } }
+  button { transition: transform .12s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease; }
+  button:not(:disabled):active { transform: scale(0.98); }
+  button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+  .persona-card:hover { transform: translateY(-2px); }
+  #reviewList button[data-act="approve"]:hover { background: rgba(16,185,129,0.12); }
+  #reviewList button[data-act="reject"]:hover { background: rgba(244,63,94,0.12); }
+  #reviewList button[data-act="relabel"]:hover { background: rgba(59,130,246,0.12); }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  #thread > *, #view-result:not([hidden]) > * { animation: rise .28s ease both; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
 </style>
 
 <div class="min-h-screen flex items-start sm:items-center justify-center p-2 sm:p-4 text-slate-800 dark:text-slate-100">
-<div id="appCard" class="w-full max-w-md bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-[28px] card-shadow shadow-2xl overflow-hidden border border-white/60 dark:border-slate-700/60 flex flex-col">
+<div id="appCard" class="w-full max-w-lg bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-[28px] card-shadow shadow-2xl overflow-hidden border border-white/60 dark:border-slate-700/60 flex flex-col">
 
   <!-- Header (always visible) -->
   <div class="p-5 pb-0">
@@ -73,7 +118,7 @@
     <div id="fieldGrid" class="hidden bg-slate-900 dark:bg-black text-white rounded-2xl p-4 border border-slate-800 shadow-lg mb-4 text-xs space-y-3"></div>
 
     <button id="scoreBtn" class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-extrabold py-4 rounded-2xl glow-blue transition-all text-sm tracking-wide flex items-center justify-center gap-2"></button>
-    <div id="creditError" hidden class="mt-2 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 rounded-xl p-3 text-xs"></div>
+    <div id="creditError" role="alert" hidden class="mt-2 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 rounded-xl p-3 text-xs"></div>
     <p class="text-center text-[10px] text-slate-400 dark:text-slate-500 font-medium mt-2.5" id="creditFooter"></p>
   </div>
 
@@ -131,7 +176,8 @@
   <div class="px-5 pb-5 pt-1 border-t border-slate-100 dark:border-slate-800">
     <h2 class="text-[11px] font-extrabold text-slate-400 dark:text-slate-500 tracking-wider uppercase mb-2 mt-4" id="chatHeading"></h2>
     <p class="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-relaxed" id="chatHint"></p>
-    <div class="flex flex-col gap-3 mb-3 max-h-[26rem] overflow-y-auto custom-scrollbar" id="thread"></div>
+    <div class="flex flex-col gap-3 mb-3 max-h-[26rem] overflow-y-auto custom-scrollbar" id="thread" role="log" aria-live="polite"></div>
+    <p id="announce" class="sr-only" role="status"></p>
     <p id="hintText" hidden class="text-[11px] text-slate-400 dark:text-slate-500 mb-2"></p>
     <div class="flex flex-wrap gap-2 mb-3" id="chips"></div>
     <div class="flex gap-2 items-end">
@@ -149,10 +195,10 @@
       <button id="metricsRefresh" class="text-[11px] font-extrabold text-blue-600 dark:text-blue-400">Refresh</button>
     </div>
     <p class="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-relaxed">Live numbers from this server since its last restart (they reset on restart and are not accuracy: production has no ground truth). Accuracy figures come from the held-out evaluation sets, shown as the benchmark.</p>
-    <p id="metricsError" hidden class="mb-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 rounded-xl p-3 text-xs"></p>
+    <p id="metricsError" role="alert" hidden class="mb-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 rounded-xl p-3 text-xs"></p>
     <div id="metricsKpis" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4"></div>
     <h3 class="text-[11px] font-extrabold text-slate-400 dark:text-slate-500 tracking-wider uppercase mb-2">By route</h3>
-    <div class="overflow-x-auto custom-scrollbar mb-2"><table id="routeTable" class="w-full text-[11px] text-left min-w-[34rem]"></table></div>
+    <div class="overflow-x-auto custom-scrollbar mb-2"><table id="routeTable" class="w-full text-[11px] text-left sm:min-w-[34rem]"></table></div>
     <p id="pricingNote" class="text-[10px] text-slate-400 dark:text-slate-500 mb-4 leading-relaxed"></p>
     <h3 class="text-[11px] font-extrabold text-slate-400 dark:text-slate-500 tracking-wider uppercase mb-2">Model card</h3>
     <div id="modelCard" class="space-y-2 mb-2"></div>
@@ -167,7 +213,7 @@
     </div>
     <p class="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-relaxed">Requests that ended in <b>review</b> or a hand-off to a person, with the reason. Your verdict is logged through <code>POST /agent/feedback</code> as unreviewed feedback; nothing trains on it until a human marks it reviewed. You see only this browser session's requests unless a reviewer API key is entered (and configured on the server).</p>
     <input id="reviewerKey" type="password" autocomplete="off" placeholder="Reviewer API key (optional, kept in memory only)" class="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-xl px-3 py-2 text-xs mb-3">
-    <p id="reviewError" hidden class="mb-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 rounded-xl p-3 text-xs"></p>
+    <p id="reviewError" role="alert" hidden class="mb-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 rounded-xl p-3 text-xs"></p>
     <div id="reviewCounts" class="flex flex-wrap gap-2 mb-3"></div>
     <div id="reviewList" class="space-y-3"></div>
   </div>
@@ -535,6 +581,7 @@
     metaRow.innerHTML = chip(s.metaLatency(Math.round(c.latency_ms))) + chip(c.fairness_mitigation_applied ? s.metaFair : s.metaPlain) + chip(s.metaBand(c.income_band));
 
     showResultView();
+    el('announce').textContent = verdictBadge.textContent + '. ' + s.scoreLabel + ' ' + c.credit_score + '. ' + repayLine.textContent;
   }
 
   async function runCreditAssessment() {
@@ -743,8 +790,9 @@
       TAB_ON.forEach((c) => b.classList.toggle(c, on));
       TAB_OFF.forEach((c) => b.classList.toggle(c, !on));
     });
-    card.classList.toggle('max-w-md', name === 'assistant');
-    card.classList.toggle('max-w-3xl', name !== 'assistant');
+    card.classList.toggle('max-w-lg', name === 'assistant');
+    document.getElementById('langSwitch').hidden = name !== 'assistant';  // the other two tabs are English only
+    card.classList.toggle('max-w-5xl', name !== 'assistant');
     if (name === 'metrics') loadMetrics();
     if (name === 'review') loadReview();
   }
@@ -763,11 +811,18 @@
       '</span><span class="block text-lg font-black text-slate-800 dark:text-slate-100 mt-0.5">' + escapeHtml(value) + '</span>' + (sub ? '<span class="block text-[10px] text-slate-400 dark:text-slate-500">' + escapeHtml(sub) + '</span>' : '') + '</div>';
   }
 
+  // The judge run records which generator it scored. Say so when that is no longer the live model.
+  function ragModelNote(g) {
+    const then = g.rag_evaluation && g.rag_evaluation.generator_at_the_time;
+    return then && then !== g.hf_model ? ', measured on ' + then.split('/').pop() + ', not the live model' : '';
+  }
+
   function benchmark(route, mc) {
     try {
-      const pc = mc.router.evaluation.combined.per_class;
-      const recall = pc[route] ? 'router recall ' + frac(pc[route].recall) + ' (n=' + pc[route].support + ')' : '';
-      if (route === 'policy') return recall + '; RAG faithfulness ' + num(mc.generator.rag_evaluation.claim_faithfulness_mean, 3) + ' (n=' + mc.generator.rag_evaluation.n_questions + ')';
+      // Blind set only: the dev set was used for hardening, so mixing it in overstates recall on unseen queries.
+      const pc = mc.router.evaluation.blind.per_class;
+      const recall = pc[route] ? 'router recall on unseen queries ' + frac(pc[route].recall) + ' (n=' + pc[route].support + ')' : '';
+      if (route === 'policy') return recall + '; RAG faithfulness ' + num(mc.generator.rag_evaluation.claim_faithfulness_mean, 3) + ' (n=' + mc.generator.rag_evaluation.n_questions + ragModelNote(mc.generator) + ')';
       if (route === 'credit_assessment') { const d = mc.generator.credit_decision_evaluation.overall; return recall + '; decisions correct ' + d.correct + '/' + d.n; }
       return recall;
     } catch (e) { return dash; }
@@ -781,15 +836,16 @@
 
   function renderRoutes(summary, mc) {
     const head = ['Route', 'Calls', 'Pass rate / accuracy', 'p50 / p95', 'Fallback', 'Avg tokens in / out', 'Est. $ / call'];
+    const label = (i) => ' data-label="' + head[i] + '"';  // shown beside each value when the table stacks on a phone
     let html = '<thead><tr class="text-[10px] uppercase tracking-wide text-slate-400 dark:text-slate-500">' + head.map((h) => '<th class="py-1.5 pr-2 font-extrabold">' + h + '</th>').join('') + '</tr></thead><tbody>';
     Object.entries(summary.routes).forEach(([name, r]) => {
       html += '<tr class="border-t border-slate-200/70 dark:border-slate-700 align-top"><td class="py-2 pr-2 font-bold text-slate-700 dark:text-slate-200">' + escapeHtml(ROUTE_LABEL[name] || name) + '</td>' +
-        '<td class="py-2 pr-2">' + r.requests + '</td>' +
-        '<td class="py-2 pr-2"><span class="block">Live: ' + escapeHtml(liveQuality(r.live_quality)) + '</span><span class="block text-slate-400 dark:text-slate-500">Benchmark: ' + escapeHtml(benchmark(name, mc)) + '</span></td>' +
-        '<td class="py-2 pr-2 whitespace-nowrap">' + ms(r.latency_ms.p50) + ' / ' + ms(r.latency_ms.p95) + '</td>' +
-        '<td class="py-2 pr-2">' + pct(r.escalation_rate_pct) + '</td>' +
-        '<td class="py-2 pr-2 whitespace-nowrap">' + num(r.avg_input_tokens_per_request, 0) + ' / ' + num(r.avg_output_tokens_per_request, 0) + '</td>' +
-        '<td class="py-2 pr-2">' + usd(r.est_cost_usd_per_query) + '</td></tr>';
+        '<td class="py-2 pr-2"' + label(1) + '>' + r.requests + '</td>' +
+        '<td class="py-2 pr-2 wide"' + label(2) + '><span class="block">Live: ' + escapeHtml(liveQuality(r.live_quality)) + '</span><span class="block text-slate-400 dark:text-slate-500">Benchmark: ' + escapeHtml(benchmark(name, mc)) + '</span></td>' +
+        '<td class="py-2 pr-2 whitespace-nowrap"' + label(3) + '>' + ms(r.latency_ms.p50) + ' / ' + ms(r.latency_ms.p95) + '</td>' +
+        '<td class="py-2 pr-2"' + label(4) + '>' + pct(r.escalation_rate_pct) + '</td>' +
+        '<td class="py-2 pr-2 whitespace-nowrap"' + label(5) + '>' + num(r.avg_input_tokens_per_request, 0) + ' / ' + num(r.avg_output_tokens_per_request, 0) + '</td>' +
+        '<td class="py-2 pr-2"' + label(6) + '>' + usd(r.est_cost_usd_per_query) + '</td></tr>';
     });
     $('routeTable').innerHTML = html + '</tbody>';
   }
@@ -802,7 +858,7 @@
     } catch (e) { rows.push(['Intent Router', '', 'not available', 'not_measured']); }
     rows.push(['Embeddings + cross-encoder', mc.embeddings.name + ' + ' + mc.reranker.name, 'Evidence threshold ' + mc.reranker.sufficiency_threshold + '; ' + mc.embeddings.chunks + ' chunks; precision@K not measured', 'measured']);
     const g = mc.generator, rag = g.rag_evaluation, dec = g.credit_decision_evaluation;
-    rows.push(['Generator (LLM)', g.hf_model + ' via ' + g.hf_provider + ' (not fine-tuned)', 'RAG faithfulness ' + num(rag.claim_faithfulness_mean, 3) + ' (n=' + rag.n_questions + '); credit decisions ' + dec.overall.correct + '/' + dec.overall.n + ci(dec.overall.ci95), 'measured']);
+    rows.push(['Generator (LLM)', g.hf_model + ' via ' + g.hf_provider + ' (not fine-tuned)', 'RAG faithfulness ' + num(rag.claim_faithfulness_mean, 3) + ' (n=' + rag.n_questions + ragModelNote(g) + '); credit decisions ' + dec.overall.correct + '/' + dec.overall.n + ci(dec.overall.ci95), 'measured']);
     const sm = mc.scoring_models;
     if (sm && sm['F-001']) {
       rows.push(['F-001 credit score', sm['F-001'].algorithm, 'AUC ' + num(sm['F-001'].auc_calibrated_holdout, 4) + ', Brier ' + num(sm['F-001'].brier_holdout, 4) + ' (synthetic test set, n=' + sm['F-001'].dataset.test + ')', 'simulated']);
