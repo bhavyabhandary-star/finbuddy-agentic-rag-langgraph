@@ -58,7 +58,7 @@
   #reviewList button[data-act="reject"]:hover { background: rgba(244,63,94,0.12); }
   #reviewList button[data-act="relabel"]:hover { background: rgba(59,130,246,0.12); }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  #thread > *, #view-result:not([hidden]) > * { animation: rise .28s ease both; }
+  #thread > * { animation: rise .28s ease both; }
 
   /* ---- Refined look. Presentation only; the section tabs are deliberately left alone. ---- */
   body { -webkit-font-smoothing: antialiased; background: radial-gradient(1100px 520px at 10% -10%, rgba(37,99,235,0.14), transparent 60%), radial-gradient(900px 480px at 92% 0%, rgba(16,185,129,0.10), transparent 60%), #f4f6fb; background-attachment: fixed; }
@@ -99,8 +99,42 @@
   #metricsKpis > div { border-top-width: 2px; box-shadow: 0 8px 20px -14px rgba(11,27,58,0.25); }
   #routeTable thead th { background: rgba(148,163,184,0.12); padding-top: 8px; padding-bottom: 8px; }
 
+  /* ---- Motion and depth. Presentation only; all of it switches off for reduced motion. ----
+     Entrances use `backwards` fill so that, once finished, they do not override the pointer tilt. */
+  @keyframes fb-enter { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes fb-card-in { from { opacity: 0; transform: perspective(900px) rotateX(-14deg) translateY(18px); } }
+  @keyframes fb-pop { 0% { opacity: 0; transform: scale(0.8); } 70% { opacity: 1; transform: scale(1.06); } }
+  @keyframes fb-grow { from { width: 0; } }
+
+  #appCard { animation: fb-card-in .7s cubic-bezier(.2,.8,.2,1) backwards; }
+  #view-input > *, #view-result:not([hidden]) > *, #panel-metrics:not([hidden]) > *, #panel-review:not([hidden]) > *,
+  #metricsKpis > div, #reviewList > div, #factorsList > div, #roadmapList > div, .trace-card:not(.hidden) > * { animation: fb-enter .5s cubic-bezier(.2,.8,.2,1) backwards; }
+  :is(#view-input, #view-result, #panel-metrics, #panel-review, #metricsKpis, #reviewList, #factorsList, #roadmapList, .trace-card) > :nth-child(2) { animation-delay: 60ms; }
+  :is(#view-input, #view-result, #panel-metrics, #panel-review, #metricsKpis, #reviewList, #factorsList, #roadmapList, .trace-card) > :nth-child(3) { animation-delay: 120ms; }
+  :is(#view-input, #view-result, #panel-metrics, #panel-review, #metricsKpis, #reviewList, #factorsList, #roadmapList, .trace-card) > :nth-child(4) { animation-delay: 180ms; }
+  :is(#view-input, #view-result, #panel-metrics, #panel-review, #metricsKpis, #reviewList, #factorsList, #roadmapList, .trace-card) > :nth-child(5) { animation-delay: 240ms; }
+  :is(#view-input, #view-result, #panel-metrics, #panel-review, #metricsKpis, #reviewList, #factorsList, #roadmapList, .trace-card) > :nth-child(n+6) { animation-delay: 300ms; }
+  #view-result:not([hidden]) > #scoreCard { animation-name: fb-card-in; animation-duration: .7s; }
+  #view-result:not([hidden]) #verdictBadge { animation: fb-pop .5s .1s backwards; }
+  #factorsList .h-2 > div, .trace-card:not(.hidden) .h-full { animation: fb-grow .9s .3s cubic-bezier(.2,.8,.2,1) backwards; }
+
+  /* Depth: cards sit above the page, lean towards the pointer and catch a soft light. */
+  .persona-card, #simpleCard, #scoreCard { position: relative; }
+  #simpleCard, #scoreCard { box-shadow: 0 1px 2px rgba(11,27,58,0.05), 0 12px 24px -18px rgba(11,27,58,0.32); }
+  #simpleCard, #scoreCard, #metricsKpis > div { transition: transform .3s ease, box-shadow .3s ease; }
+  .persona-card:hover { box-shadow: 0 12px 22px -16px rgba(11,27,58,0.35); }
+  .persona-card::after, #simpleCard::after, #scoreCard::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s ease; background: radial-gradient(220px circle at var(--gx, 50%) var(--gy, 50%), rgba(99,102,241,0.08), transparent 65%); }
+  .persona-card:hover::after, #simpleCard:hover::after, #scoreCard:hover::after { opacity: 1; }
+  .persona-card > div { translate: var(--px, 0) var(--py, 0); }
+
+  /* Buttons with a physical edge that presses down. */
+  #scoreBtn, #sendBtn { position: relative; overflow: hidden; box-shadow: 0 4px 0 #2a2f86, 0 14px 26px -12px rgba(37,99,235,0.6); }
+  #scoreBtn:active:not(:disabled), #sendBtn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #2a2f86, 0 6px 12px -8px rgba(37,99,235,0.6); }
+  #scoreBtn::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; transform: skewX(-18deg); background: linear-gradient(100deg, transparent, rgba(255,255,255,0.26), transparent); transition: left .6s ease; pointer-events: none; }
+  #scoreBtn:hover:not(:disabled)::after { left: 120%; }
+
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    *, *::before, *::after { animation-delay: 0ms !important; animation-duration: 0.01ms !important;animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
 </style>
 
@@ -177,7 +211,7 @@
       <span id="verdictBadge" class="text-xs font-black tracking-widest px-5 py-2 rounded-full uppercase shadow-sm flex items-center gap-2 border"></span>
     </div>
 
-    <div class="bg-gradient-to-br from-white to-slate-50/80 dark:from-slate-800 dark:to-slate-800/60 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-700 card-shadow mb-4">
+    <div id="scoreCard" class="bg-gradient-to-br from-white to-slate-50/80 dark:from-slate-800 dark:to-slate-800/60 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-700 card-shadow mb-4">
       <div class="flex justify-between items-start">
         <div>
           <span class="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block" id="primarySignalLabel"></span>
@@ -430,6 +464,49 @@
 
   function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
 
+  // Motion. Presentation only: the figures shown are the same with or without it.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let countFrame = 0, countTimer = 0;
+  function countUp(node, to, instant) {
+    cancelAnimationFrame(countFrame); clearTimeout(countTimer);
+    if (instant || calm.matches || !Number.isFinite(to)) { node.textContent = to; return; }
+    const from = 300, duration = 900, start = performance.now();
+    const step = (now) => {
+      const k = Math.max(0, Math.min(1, (now - start) / duration));
+      node.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) countFrame = requestAnimationFrame(step);
+    };
+    node.textContent = from;
+    countFrame = requestAnimationFrame(step);
+    // Animation frames pause in a hidden window, so the real score is also set on a timer.
+    countTimer = setTimeout(() => { cancelAnimationFrame(countFrame); node.textContent = to; }, duration + 100);
+  }
+
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let tilted = null;
+    const settle = () => {
+      if (!tilted) return;
+      tilted.style.transform = '';
+      ['--px', '--py'].forEach((name) => tilted.style.removeProperty(name));
+      tilted = null;
+    };
+    el('appCard').addEventListener('pointermove', (e) => {
+      const target = calm.matches ? null : e.target.closest('.persona-card, #simpleCard, #scoreCard, #metricsKpis > div');
+      if (target !== tilted) settle();
+      if (!target) return;
+      tilted = target;
+      const box = target.getBoundingClientRect();
+      const x = (e.clientX - box.left) / box.width - 0.5, y = (e.clientY - box.top) / box.height - 0.5;
+      const degrees = target.classList.contains('persona-card') ? 6 : 2;
+      target.style.transform = `perspective(700px) rotateX(${(-y * degrees).toFixed(2)}deg) rotateY(${(x * degrees).toFixed(2)}deg) translateY(-2px)`;
+      target.style.setProperty('--gx', `${((x + 0.5) * 100).toFixed(1)}%`);
+      target.style.setProperty('--gy', `${((y + 0.5) * 100).toFixed(1)}%`);
+      target.style.setProperty('--px', `${(x * 3).toFixed(1)}px`);
+      target.style.setProperty('--py', `${(y * 3).toFixed(1)}px`);
+    });
+    el('appCard').addEventListener('pointerleave', settle);
+  }
+
   const ACTIVE_LANG = 'py-2 rounded-xl border transition-all border-blue-600 bg-blue-600 text-white shadow-sm shadow-blue-500/30';
   const INACTIVE_LANG = 'py-2 rounded-xl border transition-all border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800';
   const ACTIVE_TAB = 'mode-tab flex-1 py-2 rounded-xl transition-all duration-200 bg-white dark:bg-slate-700 shadow-sm text-blue-600 dark:text-blue-400';
@@ -589,9 +666,8 @@
     const primary = c.top_3_factors[0];
     primarySignalValue.textContent = primary ? factorDisplayName(primary.factor) : '—';
     fairnessTag.textContent = c.fairness_mitigation_applied ? s.metaFair : s.metaPlain;
-    scoreValue.textContent = c.credit_score;
     el('scoreTrack').classList.toggle('pending', flagged);
-    el('scoreFill').style.width = Math.max(0, Math.min(100, (c.credit_score - 300) / 550 * 100)) + '%';
+    el('scoreFill').style.width = '0%';  // filled once the view is on screen, so it sweeps
     // A flagged profile's probability is not trustworthy (it is outside what the model was trained
     // on), so don't print "100% repayment confidence" under a REVIEW verdict.
     repayLine.textContent = flagged ? s.repayLineReview : s.repayLine(Math.round(c.calibrated_probability_of_repayment * 100));
@@ -638,6 +714,9 @@
     metaRow.innerHTML = chip(s.metaLatency(Math.round(c.latency_ms))) + chip(c.fairness_mitigation_applied ? s.metaFair : s.metaPlain) + chip(s.metaBand(c.income_band));
 
     showResultView();
+    countUp(scoreValue, c.credit_score, flagged);  // a score still under review is not dramatised
+    void el('scoreFill').offsetWidth;
+    el('scoreFill').style.width = Math.max(0, Math.min(100, (c.credit_score - 300) / 550 * 100)) + '%';
     el('announce').textContent = verdictBadge.textContent + '. ' + s.scoreLabel + ' ' + c.credit_score + '. ' + repayLine.textContent;
   }
 
