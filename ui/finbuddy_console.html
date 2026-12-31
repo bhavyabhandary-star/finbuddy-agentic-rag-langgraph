@@ -2,17 +2,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ask FinBuddy</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232f4fd8'/%3E%3Cpath d='M8 22v-5M14 22v-9M20 22v-13' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='9' r='3' fill='%2334d399'/%3E%3C/svg%3E">
+<meta name="color-scheme" content="light">
 <script src="https://cdn.tailwindcss.com"></script>
+<!-- Always light, whatever the device theme: `dark:` classes apply only under an explicit `.dark` parent, which nothing sets. -->
+<script>tailwind.config = { darkMode: 'class' };</script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background: radial-gradient(circle at 50% -10%, #e0e7ff 0%, #f8fafc 45%, #f1f5f9 100%);
   }
-  @media (prefers-color-scheme: dark) {
-    body:not([data-theme="light"]) { background: radial-gradient(circle at 50% -10%, #1e2547 0%, #0b1220 45%, #060a14 100%); }
-  }
-  body[data-theme="dark"] { background: radial-gradient(circle at 50% -10%, #1e2547 0%, #0b1220 45%, #060a14 100%); }
   .custom-scrollbar::-webkit-scrollbar { width: 4px; }
   .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
   [hidden] { display: none !important; }
@@ -43,7 +42,6 @@
   }
   /* Polish: readable secondary text, aligned numbers, clear hover / focus states. */
   body .text-slate-400 { color: #64748b; }
-  @media (prefers-color-scheme: dark) { body .dark\:text-slate-500, body .dark\:text-slate-400 { color: #94a3b8; } }
   #appCard { transition: max-width .25s ease; }
   #langSwitch, #topTabs { max-width: 34rem; margin-left: auto; margin-right: auto; }
   #metricsKpis, #routeTable, #scoreValue { font-variant-numeric: tabular-nums; }
@@ -74,7 +72,6 @@
   #panel-assistant .mode-tab { font-size: 12px; }
   #panel-assistant .trace-card .w-16 { width: 5.25rem; }
   #panel-assistant h2.uppercase, #panel-assistant h3.uppercase { color: #334155; letter-spacing: 0.07em; }
-  @media (prefers-color-scheme: dark) { #panel-assistant h2.uppercase, #panel-assistant h3.uppercase { color: #cbd5e1; } }
 
   #scoreBtn, #sendBtn { background-image: linear-gradient(135deg, #2563eb, #4338ca); }
   #scoreBtn:hover:not(:disabled), #sendBtn:hover:not(:disabled) { filter: brightness(1.08); }
@@ -83,10 +80,8 @@
   .persona-card:hover { box-shadow: 0 12px 24px -16px rgba(11,27,58,0.35); }
 
   /* Advanced Mode inputs: a light form on the light theme instead of a black developer panel. */
-  @media (prefers-color-scheme: light) {
-    #fieldGrid { background: #fff; color: #0f172a; border-color: #e2e8f0; box-shadow: 0 8px 20px -12px rgba(11,27,58,0.18); }
-    #fieldGrid input, #fieldGrid select { background: #f8fafc; border-color: #dbe2ec; color: #0f172a; }
-  }
+  #fieldGrid { background: #fff; color: #0f172a; border-color: #e2e8f0; box-shadow: 0 8px 20px -12px rgba(11,27,58,0.18); }
+  #fieldGrid input, #fieldGrid select { background: #f8fafc; border-color: #dbe2ec; color: #0f172a; }
 
   /* Score on its 300 to 850 range: one hue, grey while a person still has to check it. */
   #scoreValue { font-size: 2.6rem; line-height: 1.05; letter-spacing: -0.03em; }
@@ -94,7 +89,6 @@
   #scoreFill { height: 100%; border-radius: 99px; background: #2563eb; transition: width .8s cubic-bezier(.2,.8,.2,1); }
   #scoreTrack.pending { background: #e2e8f0; }
   #scoreTrack.pending #scoreFill { background: #94a3b8; }
-  @media (prefers-color-scheme: dark) { #scoreTrack { background: #1e2a47; } #scoreTrack.pending { background: #334155; } }
 
   #metricsKpis > div { border-top-width: 2px; box-shadow: 0 8px 20px -14px rgba(11,27,58,0.25); }
   #routeTable thead th { background: rgba(148,163,184,0.12); padding-top: 8px; padding-bottom: 8px; }
