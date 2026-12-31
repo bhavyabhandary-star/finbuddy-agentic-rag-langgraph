@@ -1,6 +1,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ask FinBuddy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232f4fd8'/%3E%3Cpath d='M8 22v-5M14 22v-9M20 22v-13' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='9' r='3' fill='%2334d399'/%3E%3C/svg%3E">
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -59,6 +60,45 @@
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   #thread > *, #view-result:not([hidden]) > * { animation: rise .28s ease both; }
 
+  /* ---- Refined look. Presentation only; the section tabs are deliberately left alone. ---- */
+  body { -webkit-font-smoothing: antialiased; background: radial-gradient(1100px 520px at 10% -10%, rgba(37,99,235,0.14), transparent 60%), radial-gradient(900px 480px at 92% 0%, rgba(16,185,129,0.10), transparent 60%), #f4f6fb; background-attachment: fixed; }
+  #appCard { box-shadow: 0 1px 2px rgba(11,27,58,0.06), 0 32px 70px -30px rgba(11,27,58,0.32); }
+  #appCard::before { content: ''; display: block; flex-shrink: 0; height: 4px; background: linear-gradient(90deg, #1d4ed8, #4f46e5 55%, #10b981); }
+  #brandName { font-size: 1.3rem; letter-spacing: -0.02em; }
+
+  /* Assistant tab: larger type, so it reads as a product screen rather than a mock-up. */
+  #panel-assistant .text-\[9px\] { font-size: 11px; line-height: 1.4; }
+  #panel-assistant .text-\[10px\], #panel-assistant .text-\[10\.5px\] { font-size: 11.5px; line-height: 1.45; }
+  #panel-assistant .text-\[11px\] { font-size: 12.5px; line-height: 1.5; }
+  #panel-assistant .text-xs { font-size: 13px; line-height: 1.5; }
+  #panel-assistant .mode-tab { font-size: 12px; }
+  #panel-assistant .trace-card .w-16 { width: 5.25rem; }
+  #panel-assistant h2.uppercase, #panel-assistant h3.uppercase { color: #334155; letter-spacing: 0.07em; }
+  @media (prefers-color-scheme: dark) { #panel-assistant h2.uppercase, #panel-assistant h3.uppercase { color: #cbd5e1; } }
+
+  #scoreBtn, #sendBtn { background-image: linear-gradient(135deg, #2563eb, #4338ca); }
+  #scoreBtn:hover:not(:disabled), #sendBtn:hover:not(:disabled) { filter: brightness(1.08); }
+  #scoreBtn[data-loading]::before { content: ''; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: fb-spin .8s linear infinite; }
+  @keyframes fb-spin { to { transform: rotate(360deg); } }
+  .persona-card:hover { box-shadow: 0 12px 24px -16px rgba(11,27,58,0.35); }
+
+  /* Advanced Mode inputs: a light form on the light theme instead of a black developer panel. */
+  @media (prefers-color-scheme: light) {
+    #fieldGrid { background: #fff; color: #0f172a; border-color: #e2e8f0; box-shadow: 0 8px 20px -12px rgba(11,27,58,0.18); }
+    #fieldGrid input, #fieldGrid select { background: #f8fafc; border-color: #dbe2ec; color: #0f172a; }
+  }
+
+  /* Score on its 300 to 850 range: one hue, grey while a person still has to check it. */
+  #scoreValue { font-size: 2.6rem; line-height: 1.05; letter-spacing: -0.03em; }
+  #scoreTrack { height: 8px; border-radius: 99px; overflow: hidden; background: #dbe6fe; }
+  #scoreFill { height: 100%; border-radius: 99px; background: #2563eb; transition: width .8s cubic-bezier(.2,.8,.2,1); }
+  #scoreTrack.pending { background: #e2e8f0; }
+  #scoreTrack.pending #scoreFill { background: #94a3b8; }
+  @media (prefers-color-scheme: dark) { #scoreTrack { background: #1e2a47; } #scoreTrack.pending { background: #334155; } }
+
+  #metricsKpis > div { border-top-width: 2px; box-shadow: 0 8px 20px -14px rgba(11,27,58,0.25); }
+  #routeTable thead th { background: rgba(148,163,184,0.12); padding-top: 8px; padding-bottom: 8px; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
@@ -71,7 +111,7 @@
   <div class="p-5 pb-0">
     <div class="flex justify-between items-center mb-4">
       <div class="flex items-center gap-2">
-        <div class="w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center text-white text-sm font-extrabold shadow-md shadow-blue-500/30 flex-shrink-0">F</div>
+        <div class="w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center text-white text-sm font-extrabold shadow-md shadow-blue-500/30 flex-shrink-0" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none"><path d="M8 22v-5M14 22v-9M20 22v-13" stroke="white" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="9" r="3" fill="#34d399"/></svg></div>
         <div>
           <h1 class="text-lg font-extrabold tracking-tight leading-none" id="brandName">FinBuddy</h1>
           <p class="text-[10px] text-slate-400 dark:text-slate-500 font-semibold tracking-wide uppercase mt-0.5" id="brandTagline"></p>
@@ -149,6 +189,10 @@
           <span id="scoreValue" class="text-2xl font-black text-blue-600 dark:text-blue-400 mt-0.5 block"></span>
           <span class="block text-[10px] text-slate-400 dark:text-slate-500 font-semibold" id="repayLine"></span>
         </div>
+      </div>
+      <div class="mt-3" aria-hidden="true">
+        <div id="scoreTrack"><div id="scoreFill"></div></div>
+        <div class="flex justify-between mt-1 text-[10px] font-bold text-slate-400 dark:text-slate-500"><span>300</span><span>850</span></div>
       </div>
       <div id="anomalyRow" hidden class="mt-3 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border border-amber-200 dark:border-amber-900"></div>
     </div>
@@ -348,6 +392,17 @@
   const NUM_STEP = { income_regularity_score: '0.01', b2b_ratio: '0.01' };
   const ICON_BG = { amber: 'bg-amber-100 dark:bg-amber-950/40', emerald: 'bg-emerald-100 dark:bg-emerald-950/40', indigo: 'bg-indigo-100 dark:bg-indigo-950/40' };
 
+  // Line icons (kept apart from PERSONAS, whose fields are sent to the API).
+  const icon = (paths, size) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  const PERSONA_ICON = {
+    rajesh: '<circle cx="5" cy="16.5" r="3.2"/><circle cx="19" cy="16.5" r="3.2"/><path d="M19 16.5L15.2 7H13M3 10h6.5l1.8 1.8H17M5 16.5l3-4.7M8.5 12l1.8 4.5h4.2l2.3-4.7"/>',
+    meena: '<path d="M4 11v9h16v-9"/><path d="M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/>',
+    custom: '<path d="M4 6h9M19 6h1M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="16" cy="6" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/>',
+  };
+  const ICON_FG = { amber: 'text-amber-700 dark:text-amber-300', emerald: 'text-emerald-700 dark:text-emerald-300', indigo: 'text-indigo-700 dark:text-indigo-300' };
+  const CLOCK = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', CHECK = '<path d="M4 12.5l5 5L20 6.5"/>', CROSS = '<path d="M6 6l12 12M18 6L6 18"/>';
+  const NEXT = '<path d="M5 12h14M13 6l6 6-6 6"/>', LOCK = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+
   let currentLang = 'en';
   const S = () => STRINGS[currentLang];
   let selectedPersona = 'rajesh';
@@ -425,7 +480,7 @@
         ? base + ' border-blue-600 bg-gradient-to-br from-blue-50 to-white dark:from-blue-950/40 dark:to-slate-800 shadow-md shadow-blue-500/10'
         : base + ' border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 hover:border-slate-300';
       return `<button class="${cls}" data-persona="${key}" type="button">
-        <div class="w-10 h-10 mb-1.5 rounded-2xl ${ICON_BG[p.color]} flex items-center justify-center text-xl group-hover:scale-110 transition-transform">${p.emoji}</div>
+        <div class="w-10 h-10 mb-1.5 rounded-2xl ${ICON_BG[p.color]} ${ICON_FG[p.color]} flex items-center justify-center group-hover:scale-110 transition-transform">${icon(PERSONA_ICON[key], 22)}</div>
         <span class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight">${escapeHtml(label.name)}</span>
         <span class="text-[9px] text-slate-500 dark:text-slate-400 font-medium leading-tight mt-0.5">${escapeHtml(label.sub)}</span>
       </button>`;
@@ -438,7 +493,7 @@
     const stat = (l, v, color) => `<div class="bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700"><span class="text-slate-400 dark:text-slate-500 block text-[9px] font-bold uppercase tracking-wide">${l}</span><span class="font-extrabold ${color} text-sm block mt-0.5">${v}</span></div>`;
     simpleCard.innerHTML = `
       <div class="flex items-center gap-3 mb-3.5 pb-3 border-b border-slate-100 dark:border-slate-700">
-        <div class="w-10 h-10 rounded-xl ${ICON_BG[p.color]} flex items-center justify-center text-xl">${p.emoji}</div>
+        <div class="w-10 h-10 rounded-xl ${ICON_BG[p.color]} ${ICON_FG[p.color]} flex items-center justify-center">${icon(PERSONA_ICON[selectedPersona], 22)}</div>
         <div><h3 class="font-extrabold text-slate-900 dark:text-slate-100 text-sm">${escapeHtml(label.name)}</h3><p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${escapeHtml(label.sub)}</p></div>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
@@ -460,7 +515,7 @@
       <input type="number" data-field="${key}" value="${formValues[key]}" step="${NUM_STEP[key] || '1'}" min="0"${lockAttr} class="w-full bg-slate-800 dark:bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white text-xs font-semibold ${lockCls}"></div>
     `).join('');
     const geoOptions = Object.keys(s.geographyOptions).map((k) => `<option value="${k}" ${formValues.geography === k ? 'selected' : ''}>${escapeHtml(s.geographyOptions[k])}</option>`).join('');
-    const hint = locked ? `<p id="lockedHint" class="text-[11px] text-amber-600 dark:text-amber-400 mb-3">🔒 ${escapeHtml(s.lockedHint)}</p>` : '';
+    const hint = locked ? `<p id="lockedHint" class="text-[11px] text-amber-600 dark:text-amber-400 mb-3 flex items-start gap-1.5">${icon(LOCK, 14)}<span>${escapeHtml(s.lockedHint)}</span></p>` : '';
     fieldGrid.innerHTML = `${hint}<div class="grid grid-cols-2 gap-3">${rows}</div>
       <div><label class="block text-slate-400 dark:text-slate-500 text-[9px] font-bold uppercase tracking-wide mb-1">${escapeHtml(s.fields.geography)}</label>
       <select data-field="geography"${locked ? ' disabled aria-readonly="true"' : ''} class="w-full bg-slate-800 dark:bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white text-xs font-semibold ${locked ? 'opacity-60 cursor-not-allowed' : 'focus:outline-none focus:border-blue-500'}">${geoOptions}</select></div>`;
@@ -522,8 +577,8 @@
     // older API does not send it, fall back to the scoring service's `approved` (no local rule is invented).
     const verdict = data.decision || (c.approved ? 'approved' : 'not_approved');
     const flagged = verdict === 'review';
-    verdictBadge.innerHTML = flagged ? '⏳ ' + escapeHtml(s.review)
-      : (verdict === 'approved' ? '✓ ' : '✕ ') + escapeHtml(verdict === 'approved' ? s.approved : s.notApproved);
+    verdictBadge.innerHTML = flagged ? icon(CLOCK, 15) + escapeHtml(s.review)
+      : icon(verdict === 'approved' ? CHECK : CROSS, 15) + escapeHtml(verdict === 'approved' ? s.approved : s.notApproved);
     verdictBadge.className = 'text-xs font-black tracking-widest px-5 py-2 rounded-full uppercase shadow-sm flex items-center gap-2 border ' +
       (flagged
         ? 'bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-950/50 dark:to-yellow-950/40 text-amber-800 dark:text-amber-400 border-amber-300 dark:border-amber-800'
@@ -535,6 +590,8 @@
     primarySignalValue.textContent = primary ? factorDisplayName(primary.factor) : '—';
     fairnessTag.textContent = c.fairness_mitigation_applied ? s.metaFair : s.metaPlain;
     scoreValue.textContent = c.credit_score;
+    el('scoreTrack').classList.toggle('pending', flagged);
+    el('scoreFill').style.width = Math.max(0, Math.min(100, (c.credit_score - 300) / 550 * 100)) + '%';
     // A flagged profile's probability is not trustworthy (it is outside what the model was trained
     // on), so don't print "100% repayment confidence" under a REVIEW verdict.
     repayLine.textContent = flagged ? s.repayLineReview : s.repayLine(Math.round(c.calibrated_probability_of_repayment * 100));
@@ -557,7 +614,7 @@
         </div>
         <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden mb-2"><div class="bg-gradient-to-r ${barGrad} h-full rounded-full transition-all duration-500" style="width:${pct}%"></div></div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-1.5 font-medium">${escapeHtml(f.plain_english)}</p>
-        <div class="flex items-center gap-1.5 text-[11px] ${pos ? 'text-blue-600 dark:text-blue-400' : 'text-amber-600 dark:text-amber-400'} font-bold"><span aria-hidden="true">&#9889;</span> ${escapeHtml(f.action)}</div>
+        <div class="flex items-center gap-1.5 text-[11px] ${pos ? 'text-blue-600 dark:text-blue-400' : 'text-amber-600 dark:text-amber-400'} font-bold"><span class="flex-shrink-0">${icon(NEXT, 13)}</span> ${escapeHtml(f.action)}</div>
       </div>`;
     }).join('');
 
