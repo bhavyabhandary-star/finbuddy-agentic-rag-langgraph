@@ -2,12 +2,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ask FinBuddy</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232f4fd8'/%3E%3Cpath d='M8 22v-5M14 22v-9M20 22v-13' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='9' r='3' fill='%2334d399'/%3E%3C/svg%3E">
-<meta name="color-scheme" content="light">
 <script src="https://cdn.tailwindcss.com"></script>
-<!-- Always light, whatever the device theme: `dark:` classes apply only under an explicit `.dark` parent, which nothing sets. -->
-<script>tailwind.config = { darkMode: 'class' };</script>
+<!-- The theme is the viewer's choice, not the device's: bright unless they switched to dark. Set before first paint. -->
+<script>
+  // These shades are CSS variables so the dark theme can be a soft "dusk" palette; in light they are Tailwind's own.
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: { colors: Object.fromEntries(Object.entries({ slate: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900], blue: [300, 400, 500, 600, 700, 800, 900, 950], indigo: [300, 950], emerald: [300, 400, 500, 800, 900, 950], amber: [300, 400, 500, 800, 900, 950], rose: [300, 400, 500, 800, 900, 950] }).map(([name, shades]) =>
+      [name, Object.fromEntries(shades.map((s) => [s, `rgb(var(--${name}-${s}) / <alpha-value>)`]))])) } },
+  };
+  try { document.documentElement.classList.toggle('dark', localStorage.getItem('finbuddy-theme') === 'dark'); }
+  catch (e) { /* storage blocked: stay bright */ }
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+  :root { --slate-50: 248 250 252; --slate-100: 241 245 249; --slate-200: 226 232 240; --slate-300: 203 213 225; --slate-400: 148 163 184; --slate-500: 100 116 139; --slate-600: 71 85 105; --slate-700: 51 65 85; --slate-800: 30 41 59; --slate-900: 15 23 42; --blue-300: 147 197 253; --blue-400: 96 165 250; --blue-500: 59 130 246; --blue-600: 37 99 235; --blue-700: 29 78 216; --blue-800: 30 64 175; --blue-900: 30 58 138; --blue-950: 23 37 84; --indigo-300: 165 180 252; --indigo-950: 30 27 75; --emerald-300: 110 231 183; --emerald-400: 52 211 153; --emerald-500: 16 185 129; --emerald-800: 6 95 70; --emerald-900: 6 78 59; --emerald-950: 2 44 34; --amber-300: 252 211 77; --amber-400: 251 191 36; --amber-500: 245 158 11; --amber-800: 146 64 14; --amber-900: 120 53 15; --amber-950: 69 26 3; --rose-300: 253 164 175; --rose-400: 251 113 133; --rose-500: 244 63 94; --rose-800: 159 18 57; --rose-900: 136 19 55; --rose-950: 76 5 25; }
+  .dark { --slate-50: 246 245 252; --slate-100: 236 235 245; --slate-200: 214 214 232; --slate-300: 190 191 214; --slate-400: 170 172 201; --slate-500: 152 154 184; --slate-600: 96 99 134; --slate-700: 68 71 104; --slate-800: 47 50 79; --slate-900: 36 39 65; --blue-300: 190 196 255; --blue-400: 166 174 250; --blue-500: 128 134 236; --blue-600: 99 102 214; --blue-700: 108 110 190; --blue-800: 92 95 160; --blue-900: 82 85 142; --blue-950: 56 58 112; --indigo-300: 192 187 255; --indigo-950: 56 52 108; --emerald-300: 162 230 206; --emerald-400: 136 220 190; --emerald-500: 92 196 163; --emerald-800: 60 112 100; --emerald-900: 52 100 92; --emerald-950: 36 74 72; --amber-300: 250 214 166; --amber-400: 244 198 144; --amber-500: 232 172 114; --amber-800: 128 98 82; --amber-900: 110 86 76; --amber-950: 80 62 66; --rose-300: 244 178 186; --rose-400: 240 160 172; --rose-500: 226 128 148; --rose-800: 122 76 98; --rose-900: 112 70 94; --rose-950: 78 50 74; }
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background: radial-gradient(circle at 50% -10%, #e0e7ff 0%, #f8fafc 45%, #f1f5f9 100%);
@@ -41,7 +51,7 @@
     #routeTable td.wide[data-label]::before { display: block; }
   }
   /* Polish: readable secondary text, aligned numbers, clear hover / focus states. */
-  body .text-slate-400 { color: #64748b; }
+  body .text-slate-400 { color: rgb(var(--slate-500)); }
   #appCard { transition: max-width .25s ease; }
   #langSwitch, #topTabs { max-width: 34rem; margin-left: auto; margin-right: auto; }
   #metricsKpis, #routeTable, #scoreValue { font-variant-numeric: tabular-nums; }
@@ -127,6 +137,102 @@
   #scoreBtn::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; transform: skewX(-18deg); background: linear-gradient(100deg, transparent, rgba(255,255,255,0.26), transparent); transition: left .6s ease; pointer-events: none; }
   #scoreBtn:hover:not(:disabled)::after { left: 120%; }
 
+  /* ---- Dark theme: "dusk". Soft indigo-grey rather than black, muted accents, no glare. ---- */
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  .dark body { background: radial-gradient(900px 520px at 12% -10%, rgba(139,132,246,0.17), transparent 65%), radial-gradient(820px 480px at 92% 2%, rgba(120,214,190,0.11), transparent 65%), #1d1f33; background-attachment: fixed; }
+  .dark body .dark\:text-slate-500, .dark body .dark\:text-slate-400 { color: rgb(var(--slate-400)); }
+  .dark #appCard { border-color: rgba(255,255,255,0.07); box-shadow: 0 34px 80px -44px rgba(10,10,30,0.8); }
+  .dark #appCard::before { background: linear-gradient(90deg, #8389e6, #a08fe4 52%, #84d6bb); }
+  .dark #panel-assistant h2.uppercase, .dark #panel-assistant h3.uppercase { color: rgb(var(--slate-300)); }
+  .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: rgb(var(--slate-700)); }
+  .dark #simpleCard, .dark #scoreCard { box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 16px 30px -22px rgba(10,10,30,0.7); }
+  .dark .persona-card::after, .dark #simpleCard::after, .dark #scoreCard::after { background: radial-gradient(220px circle at var(--gx, 50%) var(--gy, 50%), rgba(166,174,250,0.12), transparent 65%); }
+  .dark #fieldGrid { background: rgb(var(--slate-800) / 0.7); color: rgb(var(--slate-100)); border-color: rgb(var(--slate-700)); }
+  .dark #fieldGrid input, .dark #fieldGrid select { background: rgb(var(--slate-900)); border-color: rgb(var(--slate-700)); color: rgb(var(--slate-100)); }
+  .dark #scoreTrack { background: rgb(var(--slate-700)); }
+  .dark #scoreFill { background: #8d94ee; }
+  .dark #scoreTrack.pending #scoreFill { background: rgb(var(--slate-500)); }
+  .dark #metricsKpis > div { border-top-color: #8d94ee; }
+  .dark #scoreBtn, .dark #sendBtn { background-image: linear-gradient(135deg, #5b62d4, #7a66cc); box-shadow: 0 3px 0 #433d88, 0 12px 26px -16px rgba(140,128,228,0.7); }
+
+  /* Calm colour in the dark: faint washes of mint, lavender and apricot, so it never reads as flat grey. */
+  .dark body { background: radial-gradient(900px 520px at 12% -10%, rgba(139,132,246,0.20), transparent 65%), radial-gradient(820px 480px at 92% 2%, rgba(120,214,190,0.15), transparent 65%), radial-gradient(900px 560px at 70% 108%, rgba(244,190,144,0.10), transparent 65%), #1d1f33; background-attachment: fixed; }
+  .dark .persona-card[data-persona="rajesh"] { background-image: linear-gradient(165deg, rgba(244,198,144,0.17), rgba(244,198,144,0.02) 75%); }
+  .dark .persona-card[data-persona="meena"] { background-image: linear-gradient(165deg, rgba(132,214,187,0.17), rgba(132,214,187,0.02) 75%); }
+  .dark .persona-card[data-persona="custom"] { background-image: linear-gradient(165deg, rgba(186,170,250,0.18), rgba(186,170,250,0.02) 75%); }
+  .dark .persona-card[data-persona="rajesh"] > div { background: rgba(244,198,144,0.18); }
+  .dark .persona-card[data-persona="meena"] > div { background: rgba(132,214,187,0.18); }
+  .dark .persona-card[data-persona="custom"] > div { background: rgba(186,170,250,0.20); }
+  .dark #simpleCard .grid > div:nth-child(1) { background: rgba(132,214,187,0.11); border-color: rgba(132,214,187,0.22); }
+  .dark #simpleCard .grid > div:nth-child(2) { background: rgba(140,190,245,0.11); border-color: rgba(140,190,245,0.22); }
+  .dark #simpleCard .grid > div:nth-child(3) { background: rgba(186,170,250,0.12); border-color: rgba(186,170,250,0.22); }
+  .dark #simpleCard .grid > div:nth-child(4) { background: rgba(244,198,144,0.11); border-color: rgba(244,198,144,0.22); }
+  .dark #scoreCard { background-image: linear-gradient(150deg, rgba(166,174,250,0.16), rgba(132,214,187,0.07) 70%); }
+  .dark #view-result div:has(> #quoteText) { background-image: linear-gradient(135deg, rgba(132,214,187,0.14), rgba(166,174,250,0.10)); border-left-color: #84d6bb; }
+  .dark #factorsList > div:has(.from-emerald-400) { background-image: linear-gradient(135deg, rgba(132,214,187,0.12), transparent 65%); }
+  .dark #factorsList > div:has(.from-rose-400) { background-image: linear-gradient(135deg, rgba(240,160,172,0.12), transparent 65%); }
+  .dark #roadmapList > div:nth-child(2) > div:first-child { background: #37796a; }
+  .dark #roadmapList > div:nth-child(3) > div:first-child { background: #93654a; }
+  .dark #chips > .chip:nth-child(1) { background: rgba(132,214,187,0.12); border-color: rgba(132,214,187,0.32); color: #b9e9da; }
+  .dark #chips > .chip:nth-child(2) { background: rgba(166,174,250,0.14); border-color: rgba(166,174,250,0.34); color: #d0d4ff; }
+  .dark #chips > .chip:nth-child(3) { background: rgba(244,198,144,0.12); border-color: rgba(244,198,144,0.32); color: #f7dcc0; }
+  .dark #thread .card-shadow { background-image: linear-gradient(135deg, rgba(166,174,250,0.11), transparent 70%); }
+  .dark #metricsKpis > div:nth-child(3n+1) { border-top-color: #8d94ee; background-image: linear-gradient(180deg, rgba(166,174,250,0.12), transparent 70%); }
+  .dark #metricsKpis > div:nth-child(3n+2) { border-top-color: #84d6bb; background-image: linear-gradient(180deg, rgba(132,214,187,0.11), transparent 70%); }
+  .dark #metricsKpis > div:nth-child(3n) { border-top-color: #f4c690; background-image: linear-gradient(180deg, rgba(244,198,144,0.10), transparent 70%); }
+
+  /* ---- Bright theme: warm and welcoming (peach, mint, lavender on cream). ---- */
+  html:not(.dark) body { background: radial-gradient(900px 560px at 6% -8%, rgba(255,184,148,0.42), transparent 62%), radial-gradient(860px 520px at 96% 0%, rgba(134,226,196,0.36), transparent 62%), radial-gradient(1000px 620px at 60% 110%, rgba(178,164,255,0.30), transparent 65%), #fffaf6; background-attachment: fixed; }
+  html:not(.dark) #appCard { box-shadow: 0 1px 2px rgba(80,60,120,0.06), 0 34px 70px -34px rgba(112,84,170,0.34); }
+  html:not(.dark) #appCard::before { background: linear-gradient(90deg, #ffab85, #8f8cf8 52%, #46cfa4); }
+  html:not(.dark) .persona-card[data-persona="rajesh"] { background-image: linear-gradient(165deg, #fff0e2, #fffaf5 80%); }
+  html:not(.dark) .persona-card[data-persona="meena"] { background-image: linear-gradient(165deg, #dff8ee, #f8fffc 80%); }
+  html:not(.dark) .persona-card[data-persona="custom"] { background-image: linear-gradient(165deg, #ede9ff, #fbfaff 80%); }
+  html:not(.dark) .persona-card[data-persona="rajesh"] > div { background: #ffe0c4; }
+  html:not(.dark) .persona-card[data-persona="meena"] > div { background: #bff0dc; }
+  html:not(.dark) .persona-card[data-persona="custom"] > div { background: #dcd5ff; }
+  html:not(.dark) #simpleCard .grid > div:nth-child(1) { background: #eafaf3; border-color: #c6efdd; }
+  html:not(.dark) #simpleCard .grid > div:nth-child(2) { background: #eaf3ff; border-color: #cfe2ff; }
+  html:not(.dark) #simpleCard .grid > div:nth-child(3) { background: #f1eeff; border-color: #ded8ff; }
+  html:not(.dark) #simpleCard .grid > div:nth-child(4) { background: #fff3e8; border-color: #ffdfc4; }
+  html:not(.dark) #scoreBtn, html:not(.dark) #sendBtn { background-image: linear-gradient(135deg, #4263eb, #7048e8); box-shadow: 0 4px 0 #3d35a8, 0 16px 28px -14px rgba(112,72,232,0.7); }
+  html:not(.dark) #scoreCard { background-image: linear-gradient(150deg, #f1efff, #effcf7 75%); }
+  html:not(.dark) #view-result div:has(> #quoteText) { background-image: linear-gradient(135deg, #e6f9f1, #eeeaff); border-left-color: #46cfa4; }
+  html:not(.dark) #factorsList > div:has(.from-emerald-400) { background-image: linear-gradient(135deg, #ecfbf5, #ffffff 65%); }
+  html:not(.dark) #factorsList > div:has(.from-rose-400) { background-image: linear-gradient(135deg, #fff0f1, #ffffff 65%); }
+  html:not(.dark) #chips > .chip:nth-child(1) { background: #e8faf3; border-color: #bfeeda; color: #17664c; }
+  html:not(.dark) #chips > .chip:nth-child(2) { background: #efecff; border-color: #d5cdff; color: #4a37a8; }
+  html:not(.dark) #chips > .chip:nth-child(3) { background: #fff1e4; border-color: #ffd9b8; color: #8a4a17; }
+  html:not(.dark) #thread .card-shadow { background-image: linear-gradient(135deg, #f3f1ff, #ffffff 70%); }
+  html:not(.dark) #metricsKpis > div:nth-child(3n+1) { border-top-color: #8f8cf8; background-image: linear-gradient(180deg, #f1efff, #ffffff 70%); }
+  html:not(.dark) #metricsKpis > div:nth-child(3n+2) { border-top-color: #46cfa4; background-image: linear-gradient(180deg, #eafaf4, #ffffff 70%); }
+  html:not(.dark) #metricsKpis > div:nth-child(3n) { border-top-color: #ffab85; background-image: linear-gradient(180deg, #fff1e8, #ffffff 70%); }
+
+  /* Welcome note at the top of the assessment. */
+  #welcomeNote { background: linear-gradient(135deg, #fff0e4, #efecff 60%, #e6f9f1); border: 1px solid rgba(143,140,248,0.22); }
+  .dark #welcomeNote { background: linear-gradient(135deg, rgba(244,198,144,0.14), rgba(166,174,250,0.14) 60%, rgba(132,214,187,0.13)); border-color: rgba(186,170,250,0.22); }
+
+  /* Ray of hope: a sunrise behind the welcome and a warm light from the top of the page. Plays once. */
+  body::before { content: ''; position: fixed; left: 50%; top: -620px; width: 1400px; height: 1240px; margin-left: -700px; z-index: -1; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,190,90,0.20) 0deg 6deg, transparent 6deg 15deg);
+    -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent 100%); mask-image: radial-gradient(closest-side, #000 20%, transparent 100%);
+    animation: fb-sunrise 3s cubic-bezier(.2,.8,.2,1) both; }
+  .dark body::before { opacity: 0.4; }
+  #welcomeNote { position: relative; overflow: hidden; isolation: isolate; }
+  #welcomeNote::before { content: ''; position: absolute; left: -106px; top: -100px; width: 280px; height: 280px; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,200,100,0.55), transparent 70%), repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,176,70,0.30) 0deg 7deg, transparent 7deg 18deg);
+    -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 100%); mask-image: radial-gradient(closest-side, #000 30%, transparent 100%);
+    animation: fb-sunrise 3s cubic-bezier(.2,.8,.2,1) both; }
+  .dark #welcomeNote::before { opacity: 0.45; }
+  @keyframes fb-sunrise { from { opacity: 0; transform: rotate(-24deg) scale(0.6); } }
+
+  /* A small celebration, for an approval only. */
+  .fb-spark { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; pointer-events: none; animation: fb-spark 1.3s .25s cubic-bezier(.2,.8,.3,1) both; }
+  @keyframes fb-spark { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); } }
+  #verdictBadge.fb-yes svg path { stroke-dasharray: 30; animation: fb-draw .7s .35s ease-out both; }
+  @keyframes fb-draw { from { stroke-dashoffset: 30; } }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-delay: 0ms !important; animation-duration: 0.01ms !important;animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
@@ -145,9 +251,12 @@
           <p class="text-[10px] text-slate-400 dark:text-slate-500 font-semibold tracking-wide uppercase mt-0.5" id="brandTagline"></p>
         </div>
       </div>
+      <div class="flex items-center gap-2">
+      <button id="themeBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-300"></button>
       <div id="statusPill" class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 rounded-full px-2.5 py-1.5 transition-colors">
         <span id="statusDot" class="w-1.5 h-1.5 rounded-full bg-slate-300 animate-pulse motion-reduce:animate-none"></span>
         <span id="statusText" class="text-[10px] font-bold text-slate-500 dark:text-slate-400"></span>
+      </div>
       </div>
     </div>
     <div class="grid grid-cols-3 gap-2 mb-4 text-xs font-bold" id="langSwitch" role="group" aria-label="Language">
@@ -169,6 +278,13 @@
 <div id="panel-assistant">
   <!-- VIEW: credit-assessment input -->
   <div id="view-input" class="px-5 pb-5">
+    <div id="welcomeNote" class="flex items-center gap-3 rounded-2xl p-3.5 mb-4">
+      <div class="w-10 h-10 flex-shrink-0 rounded-full bg-white dark:bg-slate-800 text-amber-500 dark:text-amber-300 flex items-center justify-center shadow-sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 5v4M4.8 10.8l2.1 2.1M19.2 10.8l-2.1 2.1M2.5 21.5h19"/></svg></div>
+      <div>
+        <p class="text-sm font-extrabold text-slate-800 dark:text-slate-100" id="welcomeTitle"></p>
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed" id="welcomeText"></p>
+      </div>
+    </div>
     <div class="flex items-center justify-between mb-3">
       <h2 class="text-[11px] font-extrabold text-slate-400 dark:text-slate-500 tracking-wider uppercase" id="creditHeading"></h2>
       <span class="text-[9px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded-md" id="personaCount"></span>
@@ -205,6 +321,8 @@
       <span id="verdictBadge" class="text-xs font-black tracking-widest px-5 py-2 rounded-full uppercase shadow-sm flex items-center gap-2 border"></span>
     </div>
 
+    <ul id="rightsStrip" class="flex flex-wrap justify-center gap-1.5 mb-4 text-[10px] font-bold" aria-label="Who decides what"></ul>
+
     <div id="scoreCard" class="bg-gradient-to-br from-white to-slate-50/80 dark:from-slate-800 dark:to-slate-800/60 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-700 card-shadow mb-4">
       <div class="flex justify-between items-start">
         <div>
@@ -225,7 +343,7 @@
       <div id="anomalyRow" hidden class="mt-3 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border border-amber-200 dark:border-amber-900"></div>
     </div>
 
-    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-[#0e172a] dark:to-[#0a1020] border-l-4 border-blue-600 dark:border dark:border-l-4 dark:border-[#1e2e4a] dark:border-l-blue-600 p-3.5 rounded-r-2xl dark:rounded-2xl mb-5">
+    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-slate-800 dark:to-slate-800/60 border-l-4 border-blue-600 dark:border dark:border-l-4 dark:border-slate-700 dark:border-l-blue-600 p-3.5 rounded-r-2xl dark:rounded-2xl mb-5">
       <div class="flex items-center gap-1.5 mb-1.5">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="text-blue-600 dark:text-blue-400" aria-hidden="true"><path d="M12 2l1.6 5.6L19 9l-5.4 1.4L12 16l-1.6-5.6L5 9l5.4-1.4L12 2z"/></svg>
         <span class="text-[10px] font-extrabold text-blue-600 dark:text-blue-400 uppercase tracking-wider" id="insightLabel"></span>
@@ -237,7 +355,7 @@
     <div class="space-y-3 mb-5" id="factorsList"></div>
 
     <h3 class="text-[11px] font-extrabold text-slate-400 dark:text-slate-500 tracking-wider uppercase mb-2.5" id="roadmapHeading"></h3>
-    <div class="bg-white dark:bg-[#0d1527] rounded-2xl p-4 border border-slate-100 dark:border-slate-800 card-shadow mb-5 space-y-3.5" id="roadmapList"></div>
+    <div class="bg-white dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 card-shadow mb-5 space-y-3.5" id="roadmapList"></div>
 
     <p class="text-[11px] text-slate-400 dark:text-slate-500 italic leading-relaxed mb-4" id="disclaimerText"></p>
 
@@ -301,9 +419,10 @@
   const STRINGS = {
     en: {
       tagline: 'Explainable Credit Engine',
+      welcomeTitle: 'Welcome. Every steady step counts.', welcomeText: "Looking here doesn't touch any credit record, and no question is silly.",
       statusChecking: 'checking…', statusLive: 'live', statusDown: "offline",
       creditHeading: 'Get a credit assessment', personaCount: '3 profiles',
-      creditHint: "Pick someone like you, or choose Custom to enter your own numbers. This calls FinBuddy's real, already-approved scoring system.",
+      creditHint: "Pick someone like you, or choose Custom to enter your own numbers. Scores come from a model trained on synthetic data: a demonstration, not a lending decision.",
       tabSimple: 'Simple View', tabAdvanced: 'Advanced Mode',
       lockedHint: 'These are fixed example numbers (read only). Choose Custom to enter your own.',
       fields: {
@@ -324,6 +443,10 @@
       repayLineReview: 'Not final: a person will check this score',
       anomalyLine: () => `Your payments look different from most people we have seen, so a person from our team will take a closer look before anything is decided.`,
       insightLabel: 'AI Coach Insight',
+      rights: { score: 'Score and reasons: scoring model', verdict: 'Verdict: AI proposes, rules can block', aiText: 'Explanation: AI-written', fixedText: 'Explanation: fixed message', person: 'Final call: a person' },
+      redacted: (list) => `Removed before the AI saw your question: ${list}`,
+      piiKinds: { pan: 'PAN', aadhaar: 'Aadhaar', mobile: 'mobile number' },
+      traceRun: 'Run ID',
       factorsHeading: 'Why this decision',
       roadmapHeading: 'Your eligibility roadmap',
       metaLatency: (ms) => `Scored in ${ms}ms`, metaFair: 'Fairness-checked (F-012)', metaPlain: 'Plain threshold',
@@ -356,9 +479,10 @@
     },
     hi: {
       tagline: 'समझने-योग्य क्रेडिट इंजन',
+      welcomeTitle: 'स्वागत है। हर छोटा कदम मायने रखता है।', welcomeText: 'यहाँ देखने से किसी क्रेडिट रिकॉर्ड पर असर नहीं पड़ता, और कोई भी सवाल छोटा नहीं है।',
       statusChecking: 'देख रही हूं…', statusLive: 'लाइव', statusDown: 'ऑफ़लाइन',
       creditHeading: 'क्रेडिट आकलन करवाएं', personaCount: '3 प्रोफ़ाइल',
-      creditHint: 'अपने जैसा कोई चुनें, या अपने नंबर डालने के लिए कस्टम चुनें। यह FinBuddy के असली, पहले से स्वीकृत स्कोरिंग सिस्टम को कॉल करता है।',
+      creditHint: 'अपने जैसा कोई चुनें, या अपने नंबर डालने के लिए कस्टम चुनें। स्कोर कृत्रिम (synthetic) डेटा पर प्रशिक्षित मॉडल से आते हैं: यह एक प्रदर्शन है, लोन का निर्णय नहीं।',
       tabSimple: 'सरल दृश्य', tabAdvanced: 'विस्तृत मोड',
       lockedHint: 'ये उदाहरण के निश्चित नंबर हैं (केवल देखने के लिए)। अपने नंबर डालने के लिए कस्टम चुनें।',
       fields: {
@@ -379,6 +503,10 @@
       repayLineReview: 'अंतिम नहीं: एक व्यक्ति इस स्कोर की जाँच करेगा',
       anomalyLine: () => `आपके भुगतान ज़्यादातर लोगों से अलग दिखते हैं, इसलिए कुछ भी तय होने से पहले हमारी टीम का एक व्यक्ति इन्हें ध्यान से देखेगा।`,
       insightLabel: 'AI कोच की राय',
+      rights: { score: 'स्कोर और कारण: स्कोरिंग मॉडल', verdict: 'निर्णय: AI सुझाता है, नियम रोक सकते हैं', aiText: 'समझाना: AI का लिखा', fixedText: 'समझाना: तय संदेश', person: 'अंतिम फैसला: एक व्यक्ति' },
+      redacted: (list) => `AI के देखने से पहले आपके सवाल से हटाया गया: ${list}`,
+      piiKinds: { pan: 'PAN', aadhaar: 'आधार', mobile: 'मोबाइल नंबर' },
+      traceRun: 'रन ID',
       factorsHeading: 'यह निर्णय क्यों',
       roadmapHeading: 'आपका पात्रता रोडमैप',
       metaLatency: (ms) => `${ms}ms में स्कोर मिला`, metaFair: 'निष्पक्षता-जांचा गया (F-012)', metaPlain: 'सामान्य सीमा',
@@ -461,6 +589,25 @@
   // Motion. Presentation only: the figures shown are the same with or without it.
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   let countFrame = 0, countTimer = 0;
+  function celebrate(badge) {
+    const host = badge.parentElement;
+    host.querySelectorAll('.fb-spark').forEach((n) => n.remove());
+    if (calm.matches) return;
+    host.style.position = 'relative';
+    const colours = ['#84d6bb', '#a6aefa', '#f4c690'];
+    for (let i = 0; i < 14; i++) {
+      const dot = document.createElement('span');
+      const angle = (i / 14) * Math.PI * 2;
+      dot.className = 'fb-spark';
+      dot.setAttribute('aria-hidden', 'true');
+      dot.style.background = colours[i % colours.length];
+      dot.style.setProperty('--dx', `${Math.round(Math.cos(angle) * (92 + (i % 3) * 18))}px`);
+      dot.style.setProperty('--dy', `${Math.round(Math.sin(angle) * (34 + (i % 3) * 10))}px`);
+      host.appendChild(dot);
+      setTimeout(() => dot.remove(), 1700);
+    }
+  }
+  celebrate.clear = (badge) => badge.parentElement.querySelectorAll('.fb-spark').forEach((n) => n.remove());
   function countUp(node, to, instant) {
     cancelAnimationFrame(countFrame); clearTimeout(countTimer);
     if (instant || calm.matches || !Number.isFinite(to)) { node.textContent = to; return; }
@@ -509,6 +656,8 @@
   function applyStrings() {
     const s = S();
     brandTagline.textContent = s.tagline;
+    el('welcomeTitle').textContent = s.welcomeTitle;
+    el('welcomeText').textContent = s.welcomeText;
     statusText.textContent = isLive ? s.statusLive : (statusDot.dataset.bad ? s.statusDown : s.statusChecking);
     langSwitch.querySelectorAll('.lang-btn').forEach((b) => {
       b.className = 'lang-btn ' + (b.dataset.lang === currentLang ? ACTIVE_LANG : INACTIVE_LANG);
@@ -660,6 +809,9 @@
     const primary = c.top_3_factors[0];
     primarySignalValue.textContent = primary ? factorDisplayName(primary.factor) : '—';
     fairnessTag.textContent = c.fairness_mitigation_applied ? s.metaFair : s.metaPlain;
+    // Who did what, so model output, AI text and human judgement are not mistaken for one another.
+    const rights = [s.rights.score, s.rights.verdict, data.failure_reason ? s.rights.fixedText : s.rights.aiText, flagged ? s.rights.person : null];
+    el('rightsStrip').innerHTML = rights.filter(Boolean).map((t) => `<li class="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(t)}</li>`).join('');
     el('scoreTrack').classList.toggle('pending', flagged);
     el('scoreFill').style.width = '0%';  // filled once the view is on screen, so it sweeps
     // A flagged profile's probability is not trustworthy (it is outside what the model was trained
@@ -677,7 +829,7 @@
       const pos = f.direction === 'positive';
       const pct = Math.min(100, Math.abs(f.shap_contribution) * 40);
       const barGrad = pos ? 'from-emerald-400 to-emerald-500' : 'from-rose-400 to-rose-500';
-      return `<div class="bg-white dark:bg-[#0f192e] rounded-2xl p-3.5 border border-slate-100 dark:border-[#1e2d4a] card-shadow">
+      return `<div class="bg-white dark:bg-slate-800/60 rounded-2xl p-3.5 border border-slate-100 dark:border-slate-700 card-shadow">
         <div class="flex justify-between items-center mb-1.5 text-xs">
           <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(factorDisplayName(f.factor))}</span>
           <span class="font-extrabold ${pos ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40' : 'text-rose-500 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40'} px-2 py-0.5 rounded-md text-[11px]">${pos ? '+' : ''}${f.shap_contribution.toFixed(2)}</span>
@@ -708,6 +860,8 @@
     metaRow.innerHTML = chip(s.metaLatency(Math.round(c.latency_ms))) + chip(c.fairness_mitigation_applied ? s.metaFair : s.metaPlain) + chip(s.metaBand(c.income_band));
 
     showResultView();
+    verdictBadge.classList.toggle('fb-yes', verdict === 'approved');
+    if (verdict === 'approved') celebrate(verdictBadge); else celebrate.clear(verdictBadge);
     countUp(scoreValue, c.credit_score, flagged);  // a score still under review is not dramatised
     void el('scoreFill').offsetWidth;
     el('scoreFill').style.width = Math.max(0, Math.min(100, (c.credit_score - 300) / 550 * 100)) + '%';
@@ -799,6 +953,10 @@
       rows += `<div class="flex items-center gap-2 mb-1.5"><span class="text-[9px] uppercase tracking-wide text-slate-400 dark:text-slate-500 font-bold w-16 flex-shrink-0">${s.traceCheck}</span><span class="text-[11px] ${ok ? 'text-emerald-600' : 'text-amber-600'}">${ok ? '&#10003; ' + escapeHtml(s.checkPassed) : '&#10007; ' + escapeHtml(s.checkRejected)}</span></div>`;
     }
     rows += `<div class="flex items-center gap-2"><span class="text-[9px] uppercase tracking-wide text-slate-400 dark:text-slate-500 font-bold w-16 flex-shrink-0">${s.traceStatus}</span><span class="text-[11px] font-mono ${data.escalate_to_human ? 'text-amber-600' : 'text-emerald-600'}">${data.escalate_to_human ? s.resultEscalated : s.resultAnswered}</span></div>`;
+    if (data.run_id) {
+      // The same short ID the review queue and the server's trace file use.
+      rows += `<div class="flex items-center gap-2 mt-1.5"><span class="text-[9px] uppercase tracking-wide text-slate-400 dark:text-slate-500 font-bold w-16 flex-shrink-0">${s.traceRun}</span><span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${escapeHtml(String(data.run_id).slice(0, 8))}</span></div>`;
+    }
     return rows;
   }
 
@@ -808,12 +966,15 @@
     const cites = (data.sources || []).map((x) => `<span class="text-[9px] font-mono bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-600">${escapeHtml(x)}</span>`).join('');
     const disclaimer = data.disclaimer ? `<div class="text-[11px] italic text-slate-400 mt-1.5">${escapeHtml(data.disclaimer)}</div>` : '';
     const traceId = 'trace-' + (traceSeq++);
+    const removed = (data.pii_redacted || []).map((k) => S().piiKinds[k] || k);
+    const privacy = removed.length ? `<div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">${icon(LOCK, 13)}<span>${escapeHtml(S().redacted(removed.join(', ')))}</span></div>` : '';
     wrap.innerHTML = `
       <div class="max-w-[90%] ${data.escalate_to_human ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'} border text-sm text-slate-800 dark:text-slate-100 rounded-2xl rounded-bl-md px-3.5 py-2.5 card-shadow">
         ${escapeHtml(data.answer)}
         ${cites ? `<div class="flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-dashed border-slate-200 dark:border-slate-600">${cites}</div>` : ''}
         ${disclaimer}
       </div>
+      ${privacy}
       <button class="trace-toggle text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline" data-target="${traceId}" type="button">${S().traceShow}</button>
       <div class="trace-card hidden bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3 w-full" id="${traceId}">${buildTraceCard(data)}</div>
     `;
@@ -880,6 +1041,26 @@
     const chip = S().chips[Number(btn.dataset.idx)];
     sendMessage(chip.query, chip.label);
   });
+
+  // Theme switch. The button shows the theme you would switch to.
+  const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  const MOON = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
+  const root = document.documentElement;
+  function paintThemeButton() {
+    const dark = root.classList.contains('dark');
+    el('themeBtn').innerHTML = icon(dark ? SUN : MOON, 16);
+    el('themeBtn').setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    el('themeBtn').title = el('themeBtn').getAttribute('aria-label');
+  }
+  el('themeBtn').addEventListener('click', () => {
+    const flip = () => {
+      const dark = root.classList.toggle('dark');
+      try { localStorage.setItem('finbuddy-theme', dark ? 'dark' : 'light'); } catch (e) { /* private window */ }
+      paintThemeButton();
+    };
+    if (document.startViewTransition && !calm.matches) document.startViewTransition(flip); else flip();
+  });
+  paintThemeButton();
 
   setMode('simple');
   applyStrings();

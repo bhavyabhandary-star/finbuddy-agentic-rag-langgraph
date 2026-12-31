@@ -22,7 +22,8 @@ INJECTION_REPLACEMENT = "[instruction-like text removed]"
 _PII_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("aadhaar", re.compile(r"\b\d{4}\s?\d{4}\s?\d{4}\b")),
     ("pan", re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b")),
-    ("mobile", re.compile(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{9}(?!\d)")),
+    # Indian mobiles are often written 5+5 ("98765 43210"), so one space or hyphen is allowed in the middle.
+    ("mobile", re.compile(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)")),
 ]
 
 
