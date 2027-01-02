@@ -776,7 +776,13 @@
     renderGreeting();
   });
 
-  function showResultView() { viewInput.hidden = true; viewResult.hidden = false; }
+  function showResultView() {
+    viewInput.hidden = true;
+    viewResult.hidden = false;
+    // The button that runs the assessment sits low on the page, so bring the verdict and score into view.
+    viewResult.scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+  }
   function showInputView() { viewResult.hidden = true; viewInput.hidden = false; }
   backBtn.addEventListener('click', showInputView);
 
