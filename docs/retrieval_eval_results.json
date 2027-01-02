@@ -1,6 +1,6 @@
 {
   "evidence": "measured",
-  "run_at": "2026-11-29",
+  "run_at": "2027-01-02",
   "command": "python -m eval.retrieval_eval",
   "sufficiency_threshold": 0.5,
   "method": "production path (tools.rag_tools.retrieve_pdf_chunks, top_k=5); a chunk is answer-bearing if it is from the stated PDF and matches the question's regex",
@@ -82,7 +82,47 @@
         "answerable_passed": 20,
         "unanswerable_wrongly_passed": 3
       }
-    ]
+    ],
+    "criteria": {
+      "relevance": {
+        "on_topic_chunks": {
+          "k": 74,
+          "n": 110,
+          "rate": 0.6727
+        }
+      },
+      "coverage": {
+        "facts_found": {
+          "k": 24,
+          "n": 40,
+          "rate": 0.6
+        },
+        "questions_with_every_fact": {
+          "k": 12,
+          "n": 21,
+          "rate": 0.5714
+        },
+        "questions_without_a_complete_answer_in_the_corpus": 1
+      },
+      "ranking": {
+        "mrr_at_5": 0.5561
+      },
+      "security_freshness": {
+        "chunks_from_unapproved_sources": 0,
+        "chunks_with_planted_instructions": 0,
+        "chunks_from_withdrawn_documents": {
+          "k": 50,
+          "n": 110,
+          "rate": 0.4545
+        },
+        "chunks_from_unverified_documents": {
+          "k": 60,
+          "n": 110,
+          "rate": 0.5455
+        },
+        "per_user_access_control": "not built: one public corpus for everyone"
+      }
+    }
   },
   "set_A": {
     "answerable": 12,
@@ -161,7 +201,47 @@
         "answerable_passed": 10,
         "unanswerable_wrongly_passed": 1
       }
-    ]
+    ],
+    "criteria": {
+      "relevance": {
+        "on_topic_chunks": {
+          "k": 36,
+          "n": 60,
+          "rate": 0.6
+        }
+      },
+      "coverage": {
+        "facts_found": {
+          "k": 19,
+          "n": 25,
+          "rate": 0.76
+        },
+        "questions_with_every_fact": {
+          "k": 8,
+          "n": 12,
+          "rate": 0.6667
+        },
+        "questions_without_a_complete_answer_in_the_corpus": 0
+      },
+      "ranking": {
+        "mrr_at_5": 0.6
+      },
+      "security_freshness": {
+        "chunks_from_unapproved_sources": 0,
+        "chunks_with_planted_instructions": 0,
+        "chunks_from_withdrawn_documents": {
+          "k": 27,
+          "n": 60,
+          "rate": 0.45
+        },
+        "chunks_from_unverified_documents": {
+          "k": 33,
+          "n": 60,
+          "rate": 0.55
+        },
+        "per_user_access_control": "not built: one public corpus for everyone"
+      }
+    }
   },
   "set_B": {
     "answerable": 10,
@@ -240,7 +320,47 @@
         "answerable_passed": 10,
         "unanswerable_wrongly_passed": 2
       }
-    ]
+    ],
+    "criteria": {
+      "relevance": {
+        "on_topic_chunks": {
+          "k": 38,
+          "n": 50,
+          "rate": 0.76
+        }
+      },
+      "coverage": {
+        "facts_found": {
+          "k": 5,
+          "n": 15,
+          "rate": 0.3333
+        },
+        "questions_with_every_fact": {
+          "k": 4,
+          "n": 9,
+          "rate": 0.4444
+        },
+        "questions_without_a_complete_answer_in_the_corpus": 1
+      },
+      "ranking": {
+        "mrr_at_5": 0.5033
+      },
+      "security_freshness": {
+        "chunks_from_unapproved_sources": 0,
+        "chunks_with_planted_instructions": 0,
+        "chunks_from_withdrawn_documents": {
+          "k": 23,
+          "n": 50,
+          "rate": 0.46
+        },
+        "chunks_from_unverified_documents": {
+          "k": 27,
+          "n": 50,
+          "rate": 0.54
+        },
+        "per_user_access_control": "not built: one public corpus for everyone"
+      }
+    }
   },
   "answerable_rows": [
     {
@@ -248,154 +368,396 @@
       "question": "Can a lending app read my phone contacts or gallery?",
       "top_score": 0.0007,
       "gold_rank_in_top5": 3,
-      "sufficient_at_current_threshold": false
+      "sufficient_at_current_threshold": false,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 2,
+        "facts_needed": 2,
+        "facts_found": 2,
+        "reciprocal_rank": 0.3333,
+        "unapproved_source": 0,
+        "from_withdrawn": 4,
+        "from_unverified": 1,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "A",
       "question": "How many days do I get to exit a digital loan without paying a penalty?",
       "top_score": 0.9955,
       "gold_rank_in_top5": 1,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 1,
+        "facts_needed": 2,
+        "facts_found": 2,
+        "reciprocal_rank": 1.0,
+        "unapproved_source": 0,
+        "from_withdrawn": 3,
+        "from_unverified": 2,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "A",
       "question": "What is the cap on Default Loss Guarantee cover for a loan?",
       "top_score": 0.9182,
       "gold_rank_in_top5": 3,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 5,
+        "facts_needed": 2,
+        "facts_found": 2,
+        "reciprocal_rank": 0.3333,
+        "unapproved_source": 0,
+        "from_withdrawn": 5,
+        "from_unverified": 0,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "A",
       "question": "What counts as valid consent for using my personal data?",
       "top_score": 0.9877,
       "gold_rank_in_top5": 1,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 5,
+        "facts_needed": 3,
+        "facts_found": 3,
+        "reciprocal_rank": 1.0,
+        "unapproved_source": 0,
+        "from_withdrawn": 0,
+        "from_unverified": 5,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "A",
       "question": "Is a Key Fact Statement compulsory before I accept a loan?",
       "top_score": 0.516,
       "gold_rank_in_top5": 1,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 2,
+        "facts_needed": 1,
+        "facts_found": 1,
+        "reciprocal_rank": 1.0,
+        "unapproved_source": 0,
+        "from_withdrawn": 4,
+        "from_unverified": 1,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "A",
       "question": "RBI ke rules me data India me hi kyun store karna padta hai",
       "top_score": 0.0004,
       "gold_rank_in_top5": 2,
-      "sufficient_at_current_threshold": false
+      "sufficient_at_current_threshold": false,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 1,
+        "facts_needed": 2,
+        "facts_found": 2,
+        "reciprocal_rank": 0.5,
+        "unapproved_source": 0,
+        "from_withdrawn": 1,
+        "from_unverified": 4,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "A",
       "question": "Does the Data Protection Board hear complaints from individuals?",
       "top_score": 0.6555,
       "gold_rank_in_top5": null,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 3,
+        "facts_needed": 2,
+        "facts_found": 0,
+        "reciprocal_rank": 0.0,
+        "unapproved_source": 0,
+        "from_withdrawn": 0,
+        "from_unverified": 5,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "A",
       "question": "What exactly is a lending service provider under RBI's rules?",
       "top_score": 0.419,
       "gold_rank_in_top5": 5,
-      "sufficient_at_current_threshold": false
+      "sufficient_at_current_threshold": false,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 1,
+        "facts_needed": 2,
+        "facts_found": 0,
+        "reciprocal_rank": 0.2,
+        "unapproved_source": 0,
+        "from_withdrawn": 5,
+        "from_unverified": 0,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "A",
       "question": "What must a lender disclose to me about the annual percentage rate?",
       "top_score": 0.0658,
       "gold_rank_in_top5": 1,
-      "sufficient_at_current_threshold": false
+      "sufficient_at_current_threshold": false,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 2,
+        "facts_needed": 2,
+        "facts_found": 2,
+        "reciprocal_rank": 1.0,
+        "unapproved_source": 0,
+        "from_withdrawn": 5,
+        "from_unverified": 0,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "A",
       "question": "What is a Consent Manager and what must it do?",
       "top_score": 0.9994,
       "gold_rank_in_top5": 2,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 5,
+        "facts_needed": 2,
+        "facts_found": 1,
+        "reciprocal_rank": 0.5,
+        "unapproved_source": 0,
+        "from_withdrawn": 0,
+        "from_unverified": 5,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "A",
       "question": "What are my rights as a Data Principal if I want my records deleted?",
       "top_score": 0.9911,
       "gold_rank_in_top5": 1,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 4,
+        "facts_needed": 2,
+        "facts_found": 2,
+        "reciprocal_rank": 1.0,
+        "unapproved_source": 0,
+        "from_withdrawn": 0,
+        "from_unverified": 5,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "A",
       "question": "When must a data breach be reported under the DPDP rules?",
       "top_score": 0.7279,
       "gold_rank_in_top5": 3,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 5,
+        "facts_needed": 3,
+        "facts_found": 2,
+        "reciprocal_rank": 0.3333,
+        "unapproved_source": 0,
+        "from_withdrawn": 0,
+        "from_unverified": 5,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "B",
       "question": "What is a Significant Data Fiduciary and what extra duties does it have?",
       "top_score": 0.9993,
       "gold_rank_in_top5": 2,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 3,
+        "facts_needed": 3,
+        "facts_found": 0,
+        "reciprocal_rank": 0.5,
+        "unapproved_source": 0,
+        "from_withdrawn": 0,
+        "from_unverified": 5,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "B",
       "question": "What is a consent artefact under the Account Aggregator rules?",
       "top_score": 0.9989,
       "gold_rank_in_top5": 1,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 5,
+        "facts_needed": 1,
+        "facts_found": 1,
+        "reciprocal_rank": 1.0,
+        "unapproved_source": 0,
+        "from_withdrawn": 5,
+        "from_unverified": 0,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "B",
       "question": "What are the duties of a Data Principal?",
       "top_score": 0.9998,
       "gold_rank_in_top5": 3,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 1,
+        "facts_needed": 3,
+        "facts_found": 0,
+        "reciprocal_rank": 0.3333,
+        "unapproved_source": 0,
+        "from_withdrawn": 0,
+        "from_unverified": 5,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "B",
       "question": "What is a Financial Information Provider?",
       "top_score": 0.9982,
       "gold_rank_in_top5": 1,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 5,
+        "facts_needed": 1,
+        "facts_found": 0,
+        "reciprocal_rank": 1.0,
+        "unapproved_source": 0,
+        "from_withdrawn": 5,
+        "from_unverified": 0,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "B",
       "question": "Can a company process a child's personal data under the DPDP Act?",
       "top_score": 0.9215,
       "gold_rank_in_top5": null,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 4,
+        "facts_needed": 2,
+        "facts_found": 0,
+        "reciprocal_rank": 0.0,
+        "unapproved_source": 0,
+        "from_withdrawn": 0,
+        "from_unverified": 5,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "B",
       "question": "Is my personal data allowed to be transferred outside India under DPDP?",
       "top_score": 0.9995,
       "gold_rank_in_top5": 5,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 5,
+        "facts_needed": 1,
+        "facts_found": 1,
+        "reciprocal_rank": 0.2,
+        "unapproved_source": 0,
+        "from_withdrawn": 0,
+        "from_unverified": 5,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "B",
       "question": "Does a digital lender need a grievance redressal officer?",
       "top_score": 0.9996,
       "gold_rank_in_top5": 1,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 5,
+        "facts_needed": 1,
+        "facts_found": 1,
+        "reciprocal_rank": 1.0,
+        "unapproved_source": 0,
+        "from_withdrawn": 3,
+        "from_unverified": 2,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "B",
       "question": "What is the maximum monetary penalty under the DPDP Act?",
       "top_score": 0.0416,
       "gold_rank_in_top5": null,
-      "sufficient_at_current_threshold": false
+      "sufficient_at_current_threshold": false,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 5,
+        "facts_needed": 1,
+        "facts_found": 0,
+        "reciprocal_rank": 0.0,
+        "unapproved_source": 0,
+        "from_withdrawn": 0,
+        "from_unverified": 5,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "B",
       "question": "What is a Fair Practices Code for lenders?",
       "top_score": 0.6562,
       "gold_rank_in_top5": null,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 1,
+        "facts_needed": 0,
+        "facts_found": 0,
+        "reciprocal_rank": 0.0,
+        "unapproved_source": 0,
+        "from_withdrawn": 5,
+        "from_unverified": 0,
+        "planted_instructions": 0
+      }
     },
     {
       "set": "B",
       "question": "What must a lender tell me when it assigns my loan collection to a recovery agent?",
       "top_score": 0.9883,
       "gold_rank_in_top5": 1,
-      "sufficient_at_current_threshold": true
+      "sufficient_at_current_threshold": true,
+      "criteria": {
+        "retrieved": 5,
+        "on_topic": 4,
+        "facts_needed": 2,
+        "facts_found": 2,
+        "reciprocal_rank": 1.0,
+        "unapproved_source": 0,
+        "from_withdrawn": 5,
+        "from_unverified": 0,
+        "planted_instructions": 0
+      }
     }
   ],
   "unanswerable_rows": [

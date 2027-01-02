@@ -280,3 +280,17 @@ def test_training_set_excludes_feedback_unless_asked(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "FEEDBACK_PATH", path)
     assert "brand new q" not in load_training_examples()[0]
     assert "brand new q" in load_training_examples(include_feedback=True)[0]
+
+
+def test_compound_number_words_are_read_whole():
+    rules = ["At least forty-eight hours before erasure, the Data Fiduciary shall inform the Data Principal."]
+    answer = "The Data Fiduciary shall inform the Data Principal at least {} hours before erasure."
+    assert check_grounding(answer.format("48"), rules).grounded
+    assert check_grounding(answer.format("8"), rules).ungrounded_numbers == ["8"]  # a part of "forty-eight" is not a figure
+    assert check_grounding(answer.format("40"), rules).ungrounded_numbers == ["40"]
+
+
+def test_hundreds_written_in_words_match_digits():
+    act = ["The penalty may extend to two hundred and fifty crore rupees."]
+    assert check_grounding("The penalty may extend to 250 crore rupees.", act).grounded
+    assert check_grounding("The penalty may extend to 200 crore rupees.", act).ungrounded_numbers == ["200"]

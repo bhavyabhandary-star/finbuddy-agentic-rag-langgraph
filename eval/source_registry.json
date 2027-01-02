@@ -1,0 +1,38 @@
+{
+  "checked_on": "2027-01-02",
+  "access": "All five documents are public. There is one shared corpus and no per-user access control.",
+  "statuses": {
+    "withdrawn": "The publisher marks the document as withdrawn.",
+    "unverified": "Not confirmed as current from the publisher's own site.",
+    "in_force": "Confirmed current from the publisher's own site."
+  },
+  "sources": [
+    {
+      "file": "DPDP_Act_2023.pdf",
+      "status": "unverified",
+      "note": "Not checked which provisions have commenced."
+    },
+    {
+      "file": "DPDP_Rules_2025.pdf",
+      "status": "unverified",
+      "note": "Not checked which obligations have commenced."
+    },
+    {
+      "file": "RBI_AA_Master_Direction_2016.pdf",
+      "status": "withdrawn",
+      "note": "RBI's PDF is stamped Withdrawn. Secondary sources say the RBI (NBFC - Account Aggregator) Directions, 2025 of 28 November 2025 replaced it; not confirmed on rbi.org.in.",
+      "replacement": "RBI (Non-Banking Financial Companies - Account Aggregator) Directions, 2025, RBI/DoR/2025-26/368"
+    },
+    {
+      "file": "RBI_Digital_Lending_Directions_2025.pdf",
+      "status": "withdrawn",
+      "note": "RBI's PDF is stamped Withdrawn. Secondary sources point to the 28 November 2025 consolidation; the replacement text is not confirmed.",
+      "replacement": "RBI (Non-Banking Financial Companies - Credit Facilities) Directions, 2025, RBI/DOR/2025-26/347, latest amended version (digital lending is in Chapter III); this assumes NBFC lenders"
+    },
+    {
+      "file": "RBI_Storage_Payment_System_Data_2018.pdf",
+      "status": "unverified",
+      "note": "No withdrawn stamp in the copy held; current status not checked."
+    }
+  ]
+}

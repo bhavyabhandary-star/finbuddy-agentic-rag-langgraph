@@ -7,6 +7,7 @@ What it measures (all through the production retrieval path, tools.rag_tools.ret
   * the sufficiency gate (top cross-encoder score >= SUFFICIENCY_THRESHOLD): does it pass the answerable questions and reject
     22 UNANSWERABLE ones (out of the corpus, or only topically near it)?
   * a threshold sweep, so a change to the gate can be judged on evidence instead of a feeling.
+  * relevance, coverage, ranking (MRR) and security/freshness of the top 5 (eval/rag_criteria.py, eval/source_registry.json).
 
 How "answer-bearing" is decided: each answerable question has a regular expression and a source PDF. A chunk counts as
 answer-bearing if it comes from that PDF and matches the expression. The expressions were chosen so that they match only the
@@ -28,6 +29,7 @@ from datetime import date
 from pathlib import Path
 
 from config import settings
+from eval.rag_criteria import load_registry, question_criteria, summarise_criteria
 from guardrails.input_guardrails import retrieval_query
 from ingestion.vector_store import VectorStore
 from observability.model_card import wilson_ci
@@ -46,7 +48,7 @@ ANSWERABLE = [
     ("A", "How many days do I get to exit a digital loan without paying a penalty?", r"(cooling[\s-]*off|look[\s-]*up\s+period)", DL),
     ("A", "What is the cap on Default Loss Guarantee cover for a loan?", r"five\s+per\s+cent\s+of\s+the\s+total\s+amount\s+disbursed", DL),
     ("A", "What counts as valid consent for using my personal data?", r"free,\s*specific,\s*informed,\s*unconditional", ACT),
-    ("A", "Is a Key Fact Statement compulsory before I accept a loan?", r"Key\s+Fact\s+Statement", DL),
+    ("A", "Is a Key Fact Statement compulsory before I accept a loan?", r"Key\s+Facts?\s+Statement", DL),
     ("A", "RBI ke rules me data India me hi kyun store karna padta hai", r"only\s+in\s+India", STORAGE),
     ("A", "Does the Data Protection Board hear complaints from individuals?", r"Data\s+Protection\s+Board", ACT),
     ("A", "What exactly is a lending service provider under RBI's rules?", r"Lending\s+Service\s+Provider", DL),
@@ -95,6 +97,7 @@ def _gold_chunks(store: VectorStore, rx: str, source: str) -> set[str]:
 
 def run() -> dict:
     store = VectorStore()
+    registry = load_registry()
     ans, una = [], []
     for part, q, rx, source in ANSWERABLE:
         gold = _gold_chunks(store, rx, source)
@@ -103,7 +106,8 @@ def run() -> dict:
         res = retrieve_pdf_chunks(retrieval_query(q), store, top_k=5)
         rank = next((i + 1 for i, c in enumerate(res.chunks) if c.text in gold), None)
         ans.append({"set": part, "question": q, "top_score": round(res.top_score, 4), "gold_rank_in_top5": rank,
-                    "sufficient_at_current_threshold": res.sufficient})
+                    "sufficient_at_current_threshold": res.sufficient,
+                    "criteria": question_criteria(q, res.chunks, rank, registry)})
     for part, q in UNANSWERABLE:
         res = retrieve_pdf_chunks(retrieval_query(q), store, top_k=5)
         una.append({"set": part, "question": q, "top_score": round(res.top_score, 4), "sufficient_at_current_threshold": res.sufficient})
@@ -121,6 +125,7 @@ def run() -> dict:
         out["threshold_sweep"] = [{"threshold": t,
                                    "answerable_passed": sum(1 for r in a if r["top_score"] >= t),
                                    "unanswerable_wrongly_passed": sum(1 for r in u if r["top_score"] >= t)} for t in SWEEP]
+        out["criteria"] = summarise_criteria([r["criteria"] for r in a])
         return out
 
     return {
@@ -142,5 +147,7 @@ if __name__ == "__main__":
     a = result["all"]
     print("wrote", OUT)
     print("recall@1/3/5:", a["recall_at_1"]["k"], a["recall_at_3"]["k"], a["recall_at_5"]["k"], "of", a["answerable"])
+    for name, block in a["criteria"].items():
+        print(f"{name}:", json.dumps(block))
     print("gate passes answerable:", a["gate_current"]["answerable_passed"]["k"], "| wrongly passes unanswerable:", a["gate_current"]["unanswerable_wrongly_passed"]["k"], "of", a["unanswerable"])
     sys.exit(0)

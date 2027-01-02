@@ -1,0 +1,21 @@
+name: Corpus freshness
+
+# Fails, which emails the repository owner, when a source document is recorded as withdrawn or nobody has
+# checked the publishers' sites for over 35 days. It does not download anything: see docs/RUNBOOK.md.
+on:
+  schedule:
+    - cron: "30 3 1 * *" # 03:30 UTC on the 1st of every month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m ingestion.refresh_corpus status

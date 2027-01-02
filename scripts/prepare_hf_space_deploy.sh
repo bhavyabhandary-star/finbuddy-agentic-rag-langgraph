@@ -44,6 +44,7 @@ tar \
   --exclude='**/__pycache__' \
   --exclude='./.pytest_cache' \
   --exclude='./traces' \
+  --exclude='./eval_runs' \
   --exclude='./mlruns' \
   --exclude='./mlflow.db' \
   --exclude='./data/raw_pdfs' \

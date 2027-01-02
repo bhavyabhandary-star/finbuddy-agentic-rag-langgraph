@@ -34,6 +34,9 @@ traces/
 # Captured user feedback (api/feedback.py) -- may contain user text; never commit
 feedback/
 
+# agent eval runner output
+eval_runs/
+
 # Real personal data: never commit (profiles, outcomes, consent register, joined training table)
 data/real_*.jsonl
 data/real_*.csv
