@@ -65,6 +65,10 @@
   #reviewList button[data-act="approve"]:hover { background: rgba(16,185,129,0.12); }
   #reviewList button[data-act="reject"]:hover { background: rgba(244,63,94,0.12); }
   #reviewList button[data-act="relabel"]:hover { background: rgba(59,130,246,0.12); }
+  /* The verdict that was recorded stays filled in, so the click is visibly acknowledged. */
+  #reviewList button[aria-pressed="true"][data-act="approve"] { background: #047857; border-color: #047857; color: #fff; }
+  #reviewList button[aria-pressed="true"][data-act="reject"] { background: #be123c; border-color: #be123c; color: #fff; }
+  #reviewList button[aria-pressed="true"][data-act="relabel"] { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   #thread > * { animation: rise .28s ease both; }
 
@@ -1223,6 +1227,12 @@
   };
   let reviewItems = [];
 
+  function verdictNote(it) {
+    if (it.status === 'approved') return 'Approved: the hand-off was right.';
+    if (it.status === 'rejected') return 'Rejected: the hand-off should not have happened.';
+    return 'Route re-labelled to ' + it.correct_route + '.';
+  }
+
   function renderReview(data) {
     const c = data.counts;
     $('reviewCounts').innerHTML = ['pending', 'approved', 'rejected', 'relabelled'].map((s) => '<span class="text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-1 rounded-lg">' + s + ': ' + (c.by_status[s] || 0) + '</span>').join('') +
@@ -1246,10 +1256,11 @@
         '<p class="text-xs text-slate-700 dark:text-slate-200 italic mb-1.5">\u201c' + escapeHtml(it.query) + '\u201d</p>' +
         '<p class="text-[11px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/50 rounded-lg p-2 mb-1.5"><span class="block text-[10px] font-extrabold uppercase tracking-wide text-slate-400 mb-0.5">What the person was shown</span>' + escapeHtml(it.answer) + '</p>' +
         '<p class="text-[10px] text-slate-400 dark:text-slate-500 mb-2.5">' + escapeHtml(meta || '') + '</p>' +
-        '<div class="flex flex-wrap items-center gap-2"><button data-act="approve" class="' + btn + 'border-emerald-300 text-emerald-700 dark:text-emerald-400 dark:border-emerald-800">Approve</button>' +
-        '<button data-act="reject" class="' + btn + 'border-rose-300 text-rose-700 dark:text-rose-400 dark:border-rose-800">Reject</button>' +
+        '<div class="flex flex-wrap items-center gap-2"><button data-act="approve" aria-pressed="' + (it.status === 'approved') + '" class="' + btn + 'border-emerald-300 text-emerald-700 dark:text-emerald-400 dark:border-emerald-800">' + (it.status === 'approved' ? '\u2713 Approved' : 'Approve') + '</button>' +
+        '<button data-act="reject" aria-pressed="' + (it.status === 'rejected') + '" class="' + btn + 'border-rose-300 text-rose-700 dark:text-rose-400 dark:border-rose-800">' + (it.status === 'rejected' ? '\u2713 Rejected' : 'Reject') + '</button>' +
         '<select class="relabel-sel text-[11px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-2 py-1.5"><option value="policy">policy</option><option value="credit_assessment">credit_assessment</option><option value="off_topic">off_topic</option></select>' +
-        '<button data-act="relabel" class="' + btn + 'border-blue-300 text-blue-700 dark:text-blue-400 dark:border-blue-800">Re-label route</button></div>' +
+        '<button data-act="relabel" aria-pressed="' + (it.status === 'relabelled') + '" class="' + btn + 'border-blue-300 text-blue-700 dark:text-blue-400 dark:border-blue-800">' + (it.status === 'relabelled' ? '\u2713 Re-labelled' : 'Re-label route') + '</button></div>' +
+        (done ? '<p class="verdict-ack mt-2 text-[11px] font-bold rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 px-2.5 py-1.5">\u2713 ' + escapeHtml(verdictNote(it)) + ' Your verdict is logged.</p>' : '') +
         '<p class="text-[10px] text-slate-400 mt-1.5">Approve = the hand-off was right. Reject = it should not have happened. Re-label = the route was wrong.</p></div>';
     }).join('');
   }
@@ -1276,15 +1287,25 @@
     const body = { run_id: it.run_id, rating: verdict === 'approve' ? 'up' : 'down', verdict, comment: 'reviewer verdict from the console: ' + verdict };
     if (verdict === 'relabel') body.correct_route = wrap.querySelector('.relabel-sel').value;
     const key = $('reviewerKey').value.trim();
+    const label = b.textContent;
     b.disabled = true;
+    b.textContent = 'Saving\u2026';
     try {
       const res = await fetch(API_BASE + '/agent/feedback', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, key ? { 'X-API-Key': key } : {}), body: JSON.stringify(body) });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       await loadReview();
+      const saved = reviewItems.find((x) => x.run_id === it.run_id);
+      if (saved && saved.status !== 'pending') $('announce').textContent = verdictNote(saved) + ' Your verdict is logged.';
     } catch (err) {
       $('reviewError').hidden = false;
       $('reviewError').textContent = 'Could not record the verdict (' + err.message + ').';
       b.disabled = false;
+      b.textContent = label;
+      // The banner above the list can be off screen, so say it beside the buttons too.
+      const note = wrap.querySelector('.verdict-err') || wrap.appendChild(document.createElement('p'));
+      note.className = 'verdict-err mt-2 text-[11px] font-bold text-rose-700 dark:text-rose-300';
+      note.setAttribute('role', 'alert');
+      note.textContent = 'Could not record the verdict (' + err.message + '). Please try again.';
     }
   });
 })();
